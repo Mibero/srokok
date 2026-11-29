@@ -1,0 +1,14 @@
+{
+  "prompt": {
+    "id": "02-scaffold",
+    "title": "Каркас Next.js + Docker Compose + Drizzle",
+    "phase": "Инициализация",
+    "prompt": "Создай каркас проекта «СрокОк» в текущей папке.\n\nСтек фиксирован (см. CLAUDE.md): Next.js 15 App Router + TypeScript, Tailwind, shadcn/ui, Postgres в Docker Compose, Drizzle ORM.\n\nТребования:\n1. Next.js-проект с TypeScript strict-режимом, ESLint, app router. Язык интерфейса — русский.\n2. docker-compose.yml с одним сервисом postgres:16 (порт 5432, volume для данных, healthcheck). База и пароль — через переменные из .env.example.\n3. Drizzle ORM подключён, конфиг drizzle.config.ts, папка src/db, команда миграций в package.json.\n4. .env.example: DATABASE_URL и другие имена переменных без реальных значений. .env.local в .gitignore.\n5. Главная страница-заглушка с названием проекта и коротким описанием.\n6. README.md: цель проекта, стек, как запустить (docker compose up -d → миграции → dev), ссылка на конкурсную статью X5.\n\nЗапусти: docker compose up -d, миграцию-пустышку, pnpm dev — и покажи реальный вывод: страница отвечает 200. Не выдумывай результаты.",
+    "acceptance_criteria": [
+      "pnpm build проходит без ошибок.",
+      "docker compose up -d поднимает Postgres, healthcheck зелёный.",
+      "Миграция применяется, главная страница отвечает 200.",
+      "README содержит рабочую команду запуска из 3 шагов."
+    ]
+  }
+}

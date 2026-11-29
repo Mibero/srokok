@@ -1,0 +1,96 @@
+{
+  "project": {
+    "name": "СрокОк",
+    "description": "Демонстрационная платформа управления сроками годности: снижаем пищевые отходы, передаём пригодные продукты благотворительным организациям.",
+    "language": "ru",
+    "target_environment": "macOS/Linux, Claude Code + виджет X5 Grechka (плагин x5-grechka-widget), Docker Compose",
+    "format_version": "2.0",
+    "usage": "Запускай в Claude Code с установленным виджетом X5. Правила проекта — в CLAUDE.md в корне, читаются автоматически. Каждый следующий этап после проверки acceptance_criteria предыдущего."
+  },
+  "files": [
+    {
+      "order": 1,
+      "file": "01_widget-setup.json",
+      "title": "Установка виджета X5 Grechka и проверка окружения",
+      "phase": "Конкурсная обязательная часть — делается ПЕРВОЙ"
+    },
+    {
+      "order": 2,
+      "file": "02_scaffold.json",
+      "title": "Каркас Next.js + Docker Compose + Drizzle",
+      "phase": "Инициализация"
+    },
+    {
+      "order": 3,
+      "file": "03_data-model.json",
+      "title": "Модель данных: магазины, товары, партии, НКО",
+      "phase": "Backend"
+    },
+    {
+      "order": 4,
+      "file": "04_ui-system.json",
+      "title": "Дизайн-система и базовые экраны",
+      "phase": "Frontend"
+    },
+    {
+      "order": 5,
+      "file": "05_products-batches.json",
+      "title": "Каталог товаров и партии со штрихкодами",
+      "phase": "Основная функциональность"
+    },
+    {
+      "order": 6,
+      "file": "06_expiry-engine.json",
+      "title": "Детерминированный движок сроков и риска",
+      "phase": "Ключевая логика"
+    },
+    {
+      "order": 7,
+      "file": "07_charity-flow.json",
+      "title": "Благотворительность: резерв, передача, акт",
+      "phase": "Социальный модуль"
+    },
+    {
+      "order": 8,
+      "file": "08_discount-engine.json",
+      "title": "Простые рекомендации по скидкам",
+      "phase": "Оптимизация"
+    },
+    {
+      "order": 9,
+      "file": "09_roles.json",
+      "title": "Простые роли: менеджер, аналитик, НКО",
+      "phase": "Безопасность (упрощённая)"
+    },
+    {
+      "order": 10,
+      "file": "10_analytics.json",
+      "title": "Дашборд аналитики отходов (без карты)",
+      "phase": "Дашборды"
+    },
+    {
+      "order": 11,
+      "file": "11_ai-advisor.json",
+      "title": "Опциональный AI-советник",
+      "phase": "AI-функциональность"
+    },
+    {
+      "order": 12,
+      "file": "12_demo-seed.json",
+      "title": "Демо-данные и сценарий презентации",
+      "phase": "Презентация"
+    },
+    {
+      "order": 13,
+      "file": "13_testing.json",
+      "title": "Тесты ядра и финальная проверка",
+      "phase": "Стабилизация"
+    },
+    {
+      "order": 14,
+      "file": "14_readme-github.json",
+      "title": "README для конкурса и публикация на GitHub",
+      "phase": "Финальная упаковка"
+    }
+  ]
+}
