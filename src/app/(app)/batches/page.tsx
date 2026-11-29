@@ -1,7 +1,7 @@
 import { BatchesTable } from "@/components/batches/batches-table";
 import { PageHeader } from "@/components/layout/page-header";
 import { db } from "@/db";
-import { batches, products } from "@/db/schema";
+import { batches, products, stores } from "@/db/schema";
 import { assessBatch } from "@/lib/expiry/engine";
 import { eq } from "drizzle-orm";
 
@@ -19,9 +19,11 @@ export default async function BatchesPage() {
       price: batches.price,
       status: batches.status,
       storeId: batches.storeId,
+      storeName: stores.name,
     })
     .from(batches)
-    .innerJoin(products, eq(batches.productId, products.id));
+    .innerJoin(products, eq(batches.productId, products.id))
+    .innerJoin(stores, eq(batches.storeId, stores.id));
 
   const now = new Date();
   const data = rows.map(row => {
@@ -41,6 +43,7 @@ export default async function BatchesPage() {
       productName: row.productName,
       category: row.category,
       storeId: row.storeId,
+      storeName: row.storeName,
       quantity: Number(row.quantity),
       unit: row.unit,
       expiresAt: row.expiresAt.toLocaleDateString("ru-RU"),

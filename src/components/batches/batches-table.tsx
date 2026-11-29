@@ -32,6 +32,7 @@ type BatchRow = {
   productName: string;
   category: string;
   storeId: string;
+  storeName?: string;
   quantity: number;
   unit: string;
   expiresAt: string;
@@ -99,8 +100,8 @@ export function BatchesTable({ batches }: { batches: BatchRow[] }) {
   );
 
   const hasActiveFilters = Object.values(filters).some(Boolean);
-  const storeName = (storeId: string) =>
-    stores.find((store) => store.id === storeId)?.name ?? storeId;
+  const storeName = (storeId: string, fallback?: string) =>
+    fallback ?? stores.find((store) => store.id === storeId)?.name ?? storeId;
   const categoryLabel = (value: string) =>
     productCategories.find((category) => category.value === value)?.label ?? value;
   const statusLabel = (value: string) =>
@@ -173,7 +174,7 @@ export function BatchesTable({ batches }: { batches: BatchRow[] }) {
                     {categoryLabel(batch.category)}
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
-                    {storeName(batch.storeId)}
+                    {storeName(batch.storeId, batch.storeName)}
                   </TableCell>
                   <TableCell className="hidden tabular-nums sm:table-cell">
                     {batch.quantity} {batch.unit}

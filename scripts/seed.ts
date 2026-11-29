@@ -31,6 +31,7 @@ async function seed() {
     .insert(stores)
     .values([
       {
+        id: "7855027f-026d-4464-bb3e-bda87b0e1526",
         name: "Соточка · Центральный",
         address: "ул. Ленина, 12, Москва",
         timezone: "Europe/Moscow",
@@ -43,12 +44,14 @@ async function seed() {
         },
       },
       {
+        id: "f57807c1-cb33-4b24-8e9c-ee7274e02088",
         name: "Соточка · Северный",
         address: "пр-т Мира, 48, Москва",
         timezone: "Europe/Moscow",
         categoryThresholds: {},
       },
       {
+        id: "f8caf812-cb33-4448-936c-faaec74a2107",
         name: "Соточка · Озёрный",
         address: "ул. Озёрная, 7, Москва",
         timezone: "Europe/Moscow",
@@ -96,18 +99,21 @@ async function seed() {
     .insert(charities)
     .values([
       {
+        id: "7cbe53a4-8366-4489-92d7-f93feae6e268",
         name: "Благотворительный фонд «Выручаем»",
         address: "г. Москва, ул. Средняя Калитниковская, 28",
         contact: "help@vyruchaem.demo",
         acceptedCategories: ["dairy", "bakery", "produce", "meat", "grocery"],
       },
       {
+        id: "f89a46ea-706c-49ce-becc-bfe6984ed6c5",
         name: "Фонд «Добрый двор»",
         address: "г. Москва, ул. Соседняя, 5",
         contact: "dvor@demo.org",
         acceptedCategories: ["bakery", "produce", "grocery"],
       },
       {
+        id: "033d01f1-2e79-4e6d-8a15-4449407bbb15",
         name: "Фонд «Стол соседа»",
         address: "г. Москва, ул. Общественная, 9",
         contact: "stol@demo.org",

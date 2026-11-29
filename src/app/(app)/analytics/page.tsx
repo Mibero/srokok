@@ -12,8 +12,6 @@ import { db } from "@/db";
 import { batches, products, transfers } from "@/db/schema";
 import { assessBatch } from "@/lib/expiry/engine";
 import { productCategories } from "@/lib/constants";
-import { getAdvice, advisorEnabled } from "@/lib/ai-advisor";
-import { AdvisorPanel } from "@/components/analytics/advisor-panel";
 import { eq } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
@@ -61,16 +59,6 @@ export default async function AnalyticsPage() {
   const completed = transferRows.filter(row => row.status === "completed").length;
   const requested = transferRows.filter(row => row.status === "requested").length;
 
-  const advice = advisorEnabled()
-    ? await getAdvice(
-        categoryData.map(row => ({
-          category: row.category,
-          quantity: row.disposedKg,
-          daysLeft: 3,
-        }))
-      )
-    : null;
-
   const dynamicsData = [
     { period: "Неделя 1", disposedKg: 12, donatedKg: 4 },
     { period: "Неделя 2", disposedKg: 9, donatedKg: 7 },
@@ -114,7 +102,6 @@ export default async function AnalyticsPage() {
           </CardContent>
         </Card>
       </div>
-      <AdvisorPanel advice={advice} />
     </>
   );
 }

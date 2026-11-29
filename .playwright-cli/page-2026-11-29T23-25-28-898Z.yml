@@ -1,0 +1,274 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - complementary [ref=e3]:
+      - generic [ref=e4]:
+        - generic [ref=e5]:
+          - paragraph [ref=e6]: СрокОк
+          - paragraph [ref=e7]: Управление сроками годности
+        - navigation [ref=e8]:
+          - link "Дашборд" [ref=e9] [cursor=pointer]:
+            - /url: /
+          - link "Партии" [active] [ref=e15] [cursor=pointer]:
+            - /url: /batches
+          - link "Передача НКО" [ref=e20] [cursor=pointer]:
+            - /url: /charity
+          - link "Аналитика" [ref=e26] [cursor=pointer]:
+            - /url: /analytics
+      - paragraph [ref=e30]: Демонстрационный проект для конкурса X5 «Вайбкодинг добрых дел». Данные синтетические.
+    - main [ref=e32]:
+      - generic [ref=e123]:
+        - heading "Партии" [level=1] [ref=e124]
+        - paragraph [ref=e125]: Партии сети «Соточка» с остатками сроков годности. Срочность и рекомендации рассчитываются детерминированным кодом без участия ИИ.
+      - generic [ref=e126]:
+        - generic [ref=e127]:
+          - combobox [ref=e128]:
+            - generic: Все магазины
+          - combobox [ref=e129]:
+            - generic: Все категории
+          - combobox [ref=e130]:
+            - generic: Любая срочность
+        - table [ref=e133]:
+          - rowgroup [ref=e134]:
+            - row [ref=e135]:
+              - columnheader "Товар" [ref=e136]
+              - columnheader "Категория" [ref=e137]
+              - columnheader "Магазин" [ref=e138]
+              - columnheader "Количество" [ref=e139]
+              - columnheader "Срок до" [ref=e140]
+              - columnheader "Срочность" [ref=e141]
+              - columnheader "Рекомендация" [ref=e142]
+              - columnheader "Статус" [ref=e143]
+          - rowgroup [ref=e144]:
+            - row [ref=e145]:
+              - cell "Молоко «Бурёнка» 1 л" [ref=e146]
+              - cell "Молочные продукты" [ref=e147]
+              - cell "7855027f-026d-4464-bb3e-bda87b0e1526" [ref=e148]
+              - cell "12 л" [ref=e149]
+              - cell "08.12.2026" [ref=e150]
+              - cell "В норме" [ref=e151]
+              - cell "Продажа· 9 дн." [ref=e153]:
+                - text: Продажа
+                - generic [ref=e154]: · 9 дн.
+              - cell "В продаже" [ref=e155]
+            - row [ref=e157]:
+              - cell "Йогурт «Фруктовый» 130 г" [ref=e158]
+              - cell "Молочные продукты" [ref=e159]
+              - cell "f57807c1-cb33-4b24-8e9c-ee7274e02088" [ref=e160]
+              - cell "24 шт" [ref=e161]
+              - cell "01.12.2026" [ref=e162]
+              - cell "Риск" [ref=e163]
+              - cell "Скидка· 2 дн." [ref=e165]:
+                - text: Скидка
+                - generic [ref=e166]: · 2 дн.
+              - cell "В продаже" [ref=e167]
+            - row [ref=e169]:
+              - cell "Сыр «Российский» 200 г" [ref=e170]
+              - cell "Молочные продукты" [ref=e171]
+              - cell "f8caf812-cb33-4448-936c-faaec74a2107" [ref=e172]
+              - cell "5 шт" [ref=e173]
+              - cell "21.12.2026" [ref=e174]
+              - cell "В норме" [ref=e175]
+              - cell "Продажа· 22 дн." [ref=e177]:
+                - text: Продажа
+                - generic [ref=e178]: · 22 дн.
+              - cell "В продаже" [ref=e179]
+            - row [ref=e181]:
+              - cell "Хлеб «Бородинский»" [ref=e182]
+              - cell "Хлеб и выпечка" [ref=e183]
+              - cell "7855027f-026d-4464-bb3e-bda87b0e1526" [ref=e184]
+              - cell "18 шт" [ref=e185]
+              - cell "02.12.2026" [ref=e186]
+              - cell "Риск" [ref=e187]
+              - cell "Скидка· 3 дн." [ref=e189]:
+                - text: Скидка
+                - generic [ref=e190]: · 3 дн.
+              - cell "В продаже" [ref=e191]
+            - row [ref=e193]:
+              - cell "Батон «Нарезка»" [ref=e194]
+              - cell "Хлеб и выпечка" [ref=e195]
+              - cell "f57807c1-cb33-4b24-8e9c-ee7274e02088" [ref=e196]
+              - cell "7 шт" [ref=e197]
+              - cell "01.12.2026" [ref=e198]
+              - cell "Риск" [ref=e199]
+              - cell "Скидка· 2 дн." [ref=e201]:
+                - text: Скидка
+                - generic [ref=e202]: · 2 дн.
+              - cell "В продаже" [ref=e203]
+            - row [ref=e205]:
+              - cell "Круассан «Масляный»" [ref=e206]
+              - cell "Хлеб и выпечка" [ref=e207]
+              - cell "f8caf812-cb33-4448-936c-faaec74a2107" [ref=e208]
+              - cell "8 шт" [ref=e209]
+              - cell "03.12.2026" [ref=e210]
+              - cell "Внимание" [ref=e211]
+              - cell "Скидка· 4 дн." [ref=e213]:
+                - text: Скидка
+                - generic [ref=e214]: · 4 дн.
+              - cell "В продаже" [ref=e215]
+            - row [ref=e217]:
+              - cell "Яблоки «Гренни Смит»" [ref=e218]
+              - cell "Овощи и фрукты" [ref=e219]
+              - cell "7855027f-026d-4464-bb3e-bda87b0e1526" [ref=e220]
+              - cell "30 кг" [ref=e221]
+              - cell "11.12.2026" [ref=e222]
+              - cell "В норме" [ref=e223]
+              - cell "Продажа· 12 дн." [ref=e225]:
+                - text: Продажа
+                - generic [ref=e226]: · 12 дн.
+              - cell "В продаже" [ref=e227]
+            - row [ref=e229]:
+              - cell "Бананы" [ref=e230]
+              - cell "Овощи и фрукты" [ref=e231]
+              - cell "f57807c1-cb33-4b24-8e9c-ee7274e02088" [ref=e232]
+              - cell "15 кг" [ref=e233]
+              - cell "01.12.2026" [ref=e234]
+              - cell "Риск" [ref=e235]
+              - cell "Скидка· 2 дн." [ref=e237]:
+                - text: Скидка
+                - generic [ref=e238]: · 2 дн.
+              - cell "В продаже" [ref=e239]
+            - row [ref=e241]:
+              - cell "Помидоры «Черри»" [ref=e242]
+              - cell "Овощи и фрукты" [ref=e243]
+              - cell "f8caf812-cb33-4448-936c-faaec74a2107" [ref=e244]
+              - cell "6 кг" [ref=e245]
+              - cell "03.12.2026" [ref=e246]
+              - cell "Внимание" [ref=e247]
+              - cell "Скидка· 4 дн." [ref=e249]:
+                - text: Скидка
+                - generic [ref=e250]: · 4 дн.
+              - cell "В продаже" [ref=e251]
+            - row [ref=e253]:
+              - cell "Филе куриное охлаждённое" [ref=e254]
+              - cell "Мясо и колбасы" [ref=e255]
+              - cell "7855027f-026d-4464-bb3e-bda87b0e1526" [ref=e256]
+              - cell "20 кг" [ref=e257]
+              - cell "02.12.2026" [ref=e258]
+              - cell "Риск" [ref=e259]
+              - cell "Скидка· 3 дн." [ref=e261]:
+                - text: Скидка
+                - generic [ref=e262]: · 3 дн.
+              - cell "В продаже" [ref=e263]
+            - row [ref=e265]:
+              - cell "Колбаса «Докторская»" [ref=e266]
+              - cell "Мясо и колбасы" [ref=e267]
+              - cell "f57807c1-cb33-4b24-8e9c-ee7274e02088" [ref=e268]
+              - cell "3 кг" [ref=e269]
+              - cell "01.12.2026" [ref=e270]
+              - cell "Риск" [ref=e271]
+              - cell "Скидка· 2 дн." [ref=e273]:
+                - text: Скидка
+                - generic [ref=e274]: · 2 дн.
+              - cell "В продаже" [ref=e275]
+            - row [ref=e277]:
+              - cell "Говядина «Стовп»" [ref=e278]
+              - cell "Мясо и колбасы" [ref=e279]
+              - cell "f8caf812-cb33-4448-936c-faaec74a2107" [ref=e280]
+              - cell "9 кг" [ref=e281]
+              - cell "04.12.2026" [ref=e282]
+              - cell "Внимание" [ref=e283]
+              - cell "Скидка· 5 дн." [ref=e285]:
+                - text: Скидка
+                - generic [ref=e286]: · 5 дн.
+              - cell "В продаже" [ref=e287]
+            - row [ref=e289]:
+              - cell "Гречка «Ядрица» 900 г" [ref=e290]
+              - cell "Бакалея" [ref=e291]
+              - cell "7855027f-026d-4464-bb3e-bda87b0e1526" [ref=e292]
+              - cell "120 шт" [ref=e293]
+              - cell "08.01.2027" [ref=e294]
+              - cell "В норме" [ref=e295]
+              - cell "Продажа· 40 дн." [ref=e297]:
+                - text: Продажа
+                - generic [ref=e298]: · 40 дн.
+              - cell "В продаже" [ref=e299]
+            - row [ref=e301]:
+              - cell "Макароны «Спагетти»" [ref=e302]
+              - cell "Бакалея" [ref=e303]
+              - cell "f57807c1-cb33-4b24-8e9c-ee7274e02088" [ref=e304]
+              - cell "240 шт" [ref=e305]
+              - cell "24.12.2026" [ref=e306]
+              - cell "В норме" [ref=e307]
+              - cell "Продажа· 25 дн." [ref=e309]:
+                - text: Продажа
+                - generic [ref=e310]: · 25 дн.
+              - cell "В продаже" [ref=e311]
+            - row [ref=e313]:
+              - cell "Оливковое масло 0,5 л" [ref=e314]
+              - cell "Бакалея" [ref=e315]
+              - cell "f8caf812-cb33-4448-936c-faaec74a2107" [ref=e316]
+              - cell "400 шт" [ref=e317]
+              - cell "05.12.2026" [ref=e318]
+              - cell "Внимание" [ref=e319]
+              - cell "Скидка· 6 дн." [ref=e321]:
+                - text: Скидка
+                - generic [ref=e322]: · 6 дн.
+              - cell "В продаже" [ref=e323]
+            - row [ref=e325]:
+              - cell "Молоко «Бурёнка» 1 л" [ref=e326]
+              - cell "Молочные продукты" [ref=e327]
+              - cell "7855027f-026d-4464-bb3e-bda87b0e1526" [ref=e328]
+              - cell "1 л" [ref=e329]
+              - cell "03.12.2026" [ref=e330]
+              - cell "Внимание" [ref=e331]
+              - cell "Скидка· 4 дн." [ref=e333]:
+                - text: Скидка
+                - generic [ref=e334]: · 4 дн.
+              - cell "В продаже" [ref=e335]
+            - row [ref=e337]:
+              - cell "Хлеб «Бородинский»" [ref=e338]
+              - cell "Хлеб и выпечка" [ref=e339]
+              - cell "f57807c1-cb33-4b24-8e9c-ee7274e02088" [ref=e340]
+              - cell "2 шт" [ref=e341]
+              - cell "05.12.2026" [ref=e342]
+              - cell "Внимание" [ref=e343]
+              - cell "Скидка· 6 дн." [ref=e345]:
+                - text: Скидка
+                - generic [ref=e346]: · 6 дн.
+              - cell "В продаже" [ref=e347]
+            - row [ref=e349]:
+              - cell "Яблоки «Гренни Смит»" [ref=e350]
+              - cell "Овощи и фрукты" [ref=e351]
+              - cell "f8caf812-cb33-4448-936c-faaec74a2107" [ref=e352]
+              - cell "2 кг" [ref=e353]
+              - cell "06.12.2026" [ref=e354]
+              - cell "Внимание" [ref=e355]
+              - cell "Скидка· 7 дн." [ref=e357]:
+                - text: Скидка
+                - generic [ref=e358]: · 7 дн.
+              - cell "В продаже" [ref=e359]
+            - row [ref=e361]:
+              - cell "Филе куриное охлаждённое" [ref=e362]
+              - cell "Мясо и колбасы" [ref=e363]
+              - cell "7855027f-026d-4464-bb3e-bda87b0e1526" [ref=e364]
+              - cell "5 кг" [ref=e365]
+              - cell "03.12.2026" [ref=e366]
+              - cell "Внимание" [ref=e367]
+              - cell "Проверка менеджера· 4 дн." [ref=e369]:
+                - text: Проверка менеджера
+                - generic [ref=e370]: · 4 дн.
+              - cell "Зарезервирована" [ref=e371]
+            - row [ref=e373]:
+              - cell "Круассан «Масляный»" [ref=e374]
+              - cell "Хлеб и выпечка" [ref=e375]
+              - cell "f57807c1-cb33-4b24-8e9c-ee7274e02088" [ref=e376]
+              - cell "1 шт" [ref=e377]
+              - cell "04.12.2026" [ref=e378]
+              - cell "Внимание" [ref=e379]
+              - cell "Проверка менеджера· 5 дн." [ref=e381]:
+                - text: Проверка менеджера
+                - generic [ref=e382]: · 5 дн.
+              - cell "Передана Фонду" [ref=e383]
+            - row [ref=e385]:
+              - cell "Сыр «Российский» 200 г" [ref=e386]
+              - cell "Молочные продукты" [ref=e387]
+              - cell "f8caf812-cb33-4448-936c-faaec74a2107" [ref=e388]
+              - cell "2 шт" [ref=e389]
+              - cell "02.12.2026" [ref=e390]
+              - cell "Критично" [ref=e391]
+              - cell "Карантин· 3 дн." [ref=e393]:
+                - text: Карантин
+                - generic [ref=e394]: · 3 дн.
+              - cell "Карантин" [ref=e395]
+  - button "Open Next.js Dev Tools" [ref=e117] [cursor=pointer]
+  - alert [ref=e121]

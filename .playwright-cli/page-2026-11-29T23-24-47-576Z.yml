@@ -1,0 +1,77 @@
+- generic [ref=e2]:
+  - complementary [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - paragraph [ref=e6]: СрокОк
+        - paragraph [ref=e7]: Управление сроками годности
+      - navigation [ref=e8]:
+        - link "Дашборд" [ref=e9] [cursor=pointer]:
+          - /url: /
+        - link "Партии" [ref=e15] [cursor=pointer]:
+          - /url: /batches
+        - link "Передача НКО" [ref=e20] [cursor=pointer]:
+          - /url: /charity
+        - link "Аналитика" [ref=e26] [cursor=pointer]:
+          - /url: /analytics
+    - paragraph [ref=e30]: Демонстрационный проект для конкурса X5 «Вайбкодинг добрых дел». Данные синтетические.
+  - main [ref=e32]:
+    - generic [ref=e34]:
+      - heading "Дашборд" [level=1] [ref=e35]
+      - paragraph [ref=e36]: "Оперативная сводка для Благотворительный фонд «Выручаем»: какие партии сети «Соточка» требуют решения, что уже спасено и передано."
+    - generic [ref=e37]:
+      - generic [ref=e38]:
+        - generic [ref=e39]: Партии под риском
+        - generic [ref=e45]:
+          - generic [ref=e46]:
+            - generic [ref=e47]: "7"
+            - generic [ref=e48]: шт.
+          - paragraph [ref=e49]: Срок годности истекает в ближайшие дни
+      - generic [ref=e50]:
+        - generic [ref=e51]: Стоимость под риском
+        - generic [ref=e58]:
+          - generic [ref=e59]: 12 868 ₽
+          - paragraph [ref=e61]: Оценка товара, который можно спасти
+      - generic [ref=e62]:
+        - generic [ref=e63]: Передано Фонду
+        - generic [ref=e72]:
+          - generic [ref=e73]:
+            - generic [ref=e74]: "3"
+            - generic [ref=e75]: ед.
+          - paragraph [ref=e76]: Пригодные продукты по завершённым передачам
+    - generic [ref=e77]:
+      - generic [ref=e78]:
+        - generic [ref=e79]:
+          - generic [ref=e80]: Партии, требующие решения
+          - generic [ref=e81]: Рекомендации выставляет детерминированный движок без участия ИИ
+        - list [ref=e83]:
+          - listitem [ref=e84]:
+            - generic [ref=e85]: Йогурт «Фруктовый» 130 г
+            - generic [ref=e86]: 2 дн. · Скидка
+          - listitem [ref=e87]:
+            - generic [ref=e88]: Батон «Нарезка»
+            - generic [ref=e89]: 2 дн. · Скидка
+          - listitem [ref=e90]:
+            - generic [ref=e91]: Бананы
+            - generic [ref=e92]: 2 дн. · Скидка
+          - listitem [ref=e93]:
+            - generic [ref=e94]: Колбаса «Докторская»
+            - generic [ref=e95]: 2 дн. · Скидка
+          - listitem [ref=e96]:
+            - generic [ref=e97]: Хлеб «Бородинский»
+            - generic [ref=e98]: 3 дн. · Скидка
+      - generic [ref=e99]:
+        - generic [ref=e100]:
+          - generic [ref=e101]:
+            - generic [ref=e102]: Прозрачность пожертвований
+            - generic [ref=e103]: Благотворительный фонд «Выручаем»
+          - generic [ref=e104]: Каждая передача фиксируется в журнале и попадает в отчётность фонда
+        - generic [ref=e105]:
+          - list [ref=e106]:
+            - listitem [ref=e107]:
+              - generic [ref=e108]: Журнал передач
+              - text: 2 записей по получателям Фонда
+            - listitem [ref=e109]:
+              - generic [ref=e110]: Отчёт фонду
+              - text: Сводка по категориям и количеству — на странице «Аналитика»
+          - link "Перейти к передачам" [ref=e111] [cursor=pointer]:
+            - /url: /charity

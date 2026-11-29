@@ -1,7 +1,7 @@
 export const stores = [
-  { id: "store-1", name: "Соточка · Центральный" },
-  { id: "store-2", name: "Соточка · Северный" },
-  { id: "store-3", name: "Соточка · Озёрный" },
+  { id: "7855027f-026d-4464-bb3e-bda87b0e1526", name: "Соточка · Центральный" },
+  { id: "f57807c1-cb33-4b24-8e9c-ee7274e02088", name: "Соточка · Северный" },
+  { id: "f8caf812-cb33-4448-936c-faaec74a2107", name: "Соточка · Озёрный" },
 ];
 
 export const productCategories = [
@@ -34,9 +34,9 @@ export const transferStatuses = [
 ];
 
 export const charities = [
-  { id: "charity-1", name: "Благотворительный фонд «Выручаем»" },
-  { id: "charity-2", name: "Фонд «Добрый двор»" },
-  { id: "charity-3", name: "Фонд «Стол соседа»" },
+  { id: "7cbe53a4-8366-4489-92d7-f93feae6e268", name: "Благотворительный фонд «Выручаем»" },
+  { id: "f89a46ea-706c-49ce-becc-bfe6984ed6c5", name: "Фонд «Добрый двор»" },
+  { id: "033d01f1-2e79-4e6d-8a15-4449407bbb15", name: "Фонд «Стол соседа»" },
 ];
 
 export const partnerFund = "Благотворительный фонд «Выручаем»";
