@@ -17,3 +17,5 @@ out/
 .DS_Store
 *.log
 coverage/
+
+.playwright-cli/
