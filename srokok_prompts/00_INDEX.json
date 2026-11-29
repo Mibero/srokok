@@ -1,0 +1,121 @@
+{
+  "project": {
+    "name": "СрокОк",
+    "description": "Демонстрационная платформа для управления сроками годности, снижения пищевых отходов и передачи пригодных продуктов благотворительным организациям.",
+    "language": "ru",
+    "target_environment": "Ubuntu/Linux, MIMO Code, GLM-5.3 Flash через сторонний агрегатор, Docker Compose",
+    "format_version": "1.0",
+    "usage": "Передавай промпты агенту MIMO Code по порядку. Каждый следующий этап запускай после проверки критериев приёмки предыдущего."
+  },
+  "usage": "Используйте файлы по порядку. Перед переходом к следующему этапу проверьте acceptance_criteria текущего файла.",
+  "files": [
+    {
+      "order": 1,
+      "file": "01_00-project-guardrails.json",
+      "title": "Правила работы AI-агента",
+      "phase": "Перед началом любых изменений"
+    },
+    {
+      "order": 2,
+      "file": "02_01-environment-audit.json",
+      "title": "Аудит Ubuntu и подготовка окружения",
+      "phase": "Начальная настройка"
+    },
+    {
+      "order": 3,
+      "file": "03_02-install-toolchain.json",
+      "title": "Установка инструментов разработки",
+      "phase": "Начальная настройка"
+    },
+    {
+      "order": 4,
+      "file": "04_03-create-project.json",
+      "title": "Создание каркаса Next.js",
+      "phase": "Инициализация проекта"
+    },
+    {
+      "order": 5,
+      "file": "05_04-ui-system.json",
+      "title": "Дизайн-система и интерфейс",
+      "phase": "Frontend"
+    },
+    {
+      "order": 6,
+      "file": "06_05-data-model.json",
+      "title": "Модель данных и Supabase",
+      "phase": "Backend и база данных"
+    },
+    {
+      "order": 7,
+      "file": "07_06-auth-rbac.json",
+      "title": "Авторизация и роли",
+      "phase": "Безопасность"
+    },
+    {
+      "order": 8,
+      "file": "08_07-products-batches.json",
+      "title": "Каталог, штрихкоды и партии",
+      "phase": "Основная функциональность"
+    },
+    {
+      "order": 9,
+      "file": "09_08-expiry-engine.json",
+      "title": "Детерминированный движок сроков и риска",
+      "phase": "Ключевая логика"
+    },
+    {
+      "order": 10,
+      "file": "10_09-discount-engine.json",
+      "title": "Рекомендации по скидкам",
+      "phase": "Оптимизация"
+    },
+    {
+      "order": 11,
+      "file": "11_10-ai-advisor.json",
+      "title": "Подключение GLM через агрегатор",
+      "phase": "AI-функциональность"
+    },
+    {
+      "order": 12,
+      "file": "12_11-charity-flow.json",
+      "title": "Благотворительность и передача продуктов",
+      "phase": "Социальный модуль"
+    },
+    {
+      "order": 13,
+      "file": "13_12-analytics-map.json",
+      "title": "Аналитика и карта",
+      "phase": "Дашборды"
+    },
+    {
+      "order": 14,
+      "file": "14_13-demo-seed.json",
+      "title": "Демонстрационные данные и сценарий",
+      "phase": "Подготовка презентации"
+    },
+    {
+      "order": 15,
+      "file": "15_14-testing-security.json",
+      "title": "Полное тестирование и аудит безопасности",
+      "phase": "Стабилизация"
+    },
+    {
+      "order": 16,
+      "file": "16_15-docker-deploy.json",
+      "title": "Docker Compose и инструкции запуска",
+      "phase": "Развёртывание"
+    },
+    {
+      "order": 17,
+      "file": "17_16-x5-widget-audit.json",
+      "title": "Проверка X5 Grechka Widget и совместимости",
+      "phase": "Конкурсное соответствие"
+    },
+    {
+      "order": 18,
+      "file": "18_17-github-release.json",
+      "title": "GitHub, README и конкурсная упаковка",
+      "phase": "Финальная подготовка"
+    }
+  ]
+}

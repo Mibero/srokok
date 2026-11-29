@@ -1,0 +1,79 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+:root {
+  --background: #faf9f6;
+  --foreground: #1a1d1f;
+  --card: #ffffff;
+  --card-foreground: #1a1d1f;
+  --popover: #ffffff;
+  --popover-foreground: #1a1d1f;
+  --primary: #5faf2d;
+  --primary-foreground: #ffffff;
+  --secondary: #f1efe9;
+  --secondary-foreground: #1a1d1f;
+  --muted: #f1efe9;
+  --muted-foreground: #6b7176;
+  --accent: #eef3e9;
+  --accent-foreground: #2f4a1c;
+  --destructive: #c62f21;
+  --destructive-foreground: #ffffff;
+  --risk: #fa6400;
+  --risk-foreground: #ffffff;
+  --risk-muted: #fdeee3;
+  --risk-muted-foreground: #8a3c00;
+  --success-muted: #e9f4e1;
+  --success-muted-foreground: #2f5c10;
+  --border: #e7e4dc;
+  --input: #e7e4dc;
+  --ring: #5faf2d;
+  --chart-series-bars: #3f8a1e;
+  --chart-series-waste: #d95b00;
+  --chart-series-charity: #2e6fcc;
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-risk: var(--risk);
+  --color-risk-foreground: var(--risk-foreground);
+  --color-risk-muted: var(--risk-muted);
+  --color-risk-muted-foreground: var(--risk-muted-foreground);
+  --color-success-muted: var(--success-muted);
+  --color-success-muted-foreground: var(--success-muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-bars: var(--chart-series-bars);
+  --color-chart-waste: var(--chart-series-waste);
+  --color-chart-charity: var(--chart-series-charity);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
