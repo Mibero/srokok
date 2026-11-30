@@ -3,16 +3,21 @@ import { StatCard } from "@/components/stat-card";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { db } from "@/db";
-import { fundInventoryItems, kitTemplates } from "@/db/schema";
-import { planKits } from "@/lib/kits/composer";
+import {
+  fundInventoryItems,
+  kitTemplateRequirements,
+  kitTemplates,
+} from "@/db/schema";
+import { calculateTemplateCapacity } from "@/lib/kits/capacity";
 import { Boxes, CircleAlert, HeartHandshake, Trash2 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 export default async function FoundationReportPage() {
-  const [inventory, templates] = await Promise.all([
+  const [inventory, templates, allRequirements] = await Promise.all([
     db.select().from(fundInventoryItems),
     db.select().from(kitTemplates),
+    db.select().from(kitTemplateRequirements),
   ]);
 
   const items = inventory.map((item) => ({
@@ -56,16 +61,34 @@ export default async function FoundationReportPage() {
     })
     .reduce((sum, item) => sum + item.quantity, 0);
 
+  const requirementsByTemplate = new Map<string, typeof allRequirements>();
+  for (const requirement of allRequirements) {
+    const list = requirementsByTemplate.get(requirement.templateId) ?? [];
+    list.push(requirement);
+    requirementsByTemplate.set(requirement.templateId, list);
+  }
+
   const capacities = templates
     .filter((template) => template.isActive)
     .map((template) => ({
       name: template.name,
-      count: planKits(items, {
-        id: template.id,
-        name: template.name,
-        householdType: template.householdType,
-        excludedCategories: template.excludedCategories ?? [],
-      }, [], now).summary.plannedKitsCount,
+      count: calculateTemplateCapacity(
+        {
+          id: template.id,
+          name: template.name,
+          householdType: template.householdType,
+          excludedCategories: template.excludedCategories ?? [],
+        },
+        (requirementsByTemplate.get(template.id) ?? []).map((requirement) => ({
+          category: requirement.category,
+          minQuantity: Number(requirement.minQuantity),
+          maxQuantity: requirement.maxQuantity === null ? null : Number(requirement.maxQuantity),
+          required: requirement.required,
+          priority: requirement.priority,
+        })),
+        items,
+        now
+      ),
     }));
 
   return (

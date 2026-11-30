@@ -1,4 +1,5 @@
 import { config } from "dotenv";
+import { computeRequestFingerprint } from "../src/lib/transfer-integrity";
 config({ path: ".env.local" });
 
 import { db } from "../src/db";
@@ -182,23 +183,52 @@ async function seed() {
     .returning();
 
   console.log("Создание передач...");
+  const [manager] = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, "manager@srokok.demo"));
+
+  const partialSource = createdBatches[16];
+  const completedSource = createdBatches[14];
+  const disputedSource = createdBatches[17];
+
   await db.insert(transfers).values([
     {
-      batchId: createdBatches[19].id,
+      batchId: partialSource.id,
       charityId: vyruchaem.id,
-      quantity: "2",
+      quantity: "1",
       status: "requested",
-      idempotencyKey: "seed-transfer-1",
+      idempotencyKey: "seed-transfer-partial",
+      requestFingerprint: computeRequestFingerprint({
+        charityId: vyruchaem.id,
+        batchId: partialSource.id,
+        quantity: 1,
+      }),
     },
     {
-      batchId: createdBatches[20].id,
+      batchId: completedSource.id,
       charityId: dobryDvor.id,
       quantity: "3",
       status: "completed",
-      idempotencyKey: "seed-transfer-2",
-      confirmedByUserId: (
-        await db.select().from(users).where(eq(users.email, "manager@srokok.demo"))
-      )[0]?.id,
+      idempotencyKey: "seed-transfer-completed",
+      requestFingerprint: computeRequestFingerprint({
+        charityId: dobryDvor.id,
+        batchId: completedSource.id,
+        quantity: 3,
+      }),
+      confirmedByUserId: manager.id,
+    },
+    {
+      batchId: disputedSource.id,
+      charityId: vyruchaem.id,
+      quantity: "5",
+      status: "disputed",
+      idempotencyKey: "seed-transfer-disputed",
+      requestFingerprint: computeRequestFingerprint({
+        charityId: vyruchaem.id,
+        batchId: disputedSource.id,
+        quantity: 5,
+      }),
     },
   ]);
 

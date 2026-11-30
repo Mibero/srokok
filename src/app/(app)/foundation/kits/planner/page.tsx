@@ -49,7 +49,7 @@ export default function KitPlannerPage() {
         setError("Не удалось загрузить шаблоны наборов.");
         setLoadingTemplates(false);
       });
-  });
+  }, []);
 
   const calculate = async () => {
     if (!templateId) {
