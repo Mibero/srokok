@@ -3,8 +3,13 @@ config({ path: ".env.local" });
 
 import { db } from "../src/db";
 import {
+  fundInventoryItems,
   batches,
   charities,
+  kitItems,
+  kits,
+  kitTemplateRequirements,
+  kitTemplates,
   products,
   stores,
   transfers,
@@ -21,6 +26,11 @@ function daysFromNow(days: number): Date {
 
 async function seed() {
   console.log("Очистка демо-данных...");
+  await db.delete(kitItems);
+  await db.delete(kits);
+  await db.delete(kitTemplateRequirements);
+  await db.delete(kitTemplates);
+  await db.delete(fundInventoryItems);
   await db.delete(transfers);
   await db.delete(batches);
   await db.delete(products);
@@ -192,7 +202,125 @@ async function seed() {
     },
   ]);
 
-  console.log("Готово. Магазины: «Соточка», получатель: «Выручаем».");
+  console.log("Создание демо-остатков склада фонда...");
+  const fundInventoryPlan: Array<[string, string, number, number, number]> = [
+    ["grains", "[демо] Гречка ядрица 900 г", 24, 30, 99],
+    ["grains", "[демо] Рис длиннозёрный 800 г", 18, 30, 110],
+    ["grains", "[демо] Овсяные хлопья 500 г", 15, 7, 65],
+    ["grains", "[демо] Пшено 800 г", 10, 2, 55],
+    ["pasta", "[демо] Макароны «Перья» 450 г", 30, 30, 60],
+    ["pasta", "[демо] Вермишель 400 г", 20, 7, 55],
+    ["pasta", "[демо] Макароны «Спагетти» 500 г", 12, 1, 70],
+    ["canned", "[демо] Говядина тушёная 325 г", 20, 30, 180],
+    ["canned", "[демо] Зелёный горошек 400 г", 16, 7, 85],
+    ["canned", "[демо] Кукуруза сладкая 340 г", 14, 7, 90],
+    ["canned", "[демо] Сайра натуральная 250 г", 12, 3, 130],
+    ["canned", "[демо] Фасоль в томатном соусе 400 г", 10, 1, 75],
+    ["tea", "[демо] Чёрный чай, 100 пакетиков", 8, 30, 150],
+    ["tea", "[демо] Зелёный чай, 50 пакетиков", 6, 7, 120],
+    ["sweets", "[демо] Печенье сахарное «К чаю» 300 г", 20, 0, 70],
+    ["sweets", "[демо] Вафли «Сливочные» 250 г", 14, 1, 65],
+    ["sweets", "[демо] Пастила яблочная 200 г", 12, 7, 90],
+    ["oils_sauces", "[демо] Масло подсолнечное 1 л", 10, 30, 130],
+    ["oils_sauces", "[демо] Томатная паста 200 г", 12, 2, 60],
+    ["oils_sauces", "[демо] Кетчуп 350 г", 9, 0, 80],
+    ["baby_food", "[демо] Пюре фруктовое «Яблоко» 90 г", 25, 3, 45],
+    ["baby_food", "[демо] Каша детская молочная 200 г", 15, 7, 110],
+    ["baby_food", "[демо] Сок детский «Яблоко-груша» 200 мл", 22, 1, 55],
+    ["hygiene", "[демо] Мыло туалетное 90 г", 24, 30, 35],
+    ["hygiene", "[демо] Шампунь 250 мл", 10, 30, 140],
+    ["hygiene", "[демо] Зубная паста 75 мл", 12, 30, 90],
+    ["hygiene", "[демо] Туалетная бумага, 8 рулонов", 14, 30, 95],
+  ];
+
+  await db.insert(fundInventoryItems).values(
+    fundInventoryPlan.map(([category, productName, quantity, days, price]) => ({
+      productName,
+      category,
+      quantity: String(quantity),
+      unit: "шт",
+      expirationDate: daysFromNow(days),
+      estimatedPrice: String(price),
+    }))
+  );
+
+  console.log("Создание демо-шаблонов наборов...");
+  const createdTemplates = await db
+    .insert(kitTemplates)
+    .values([
+      {
+        name: "Один человек на 3 дня",
+        description: "Демо-шаблон: базовый набор на 3 дня для одного благополучателя.",
+        householdType: "single",
+        excludedCategories: [],
+      },
+      {
+        name: "Семья 2+1",
+        description: "Демо-шаблон: набор на неделю для семьи из двух взрослых и ребёнка.",
+        householdType: "family",
+        excludedCategories: [],
+      },
+      {
+        name: "Пожилой человек",
+        description: "Демо-шаблон: набор для пожилого благополучателя, без детского питания.",
+        householdType: "elderly",
+        excludedCategories: ["baby_food"],
+      },
+      {
+        name: "Без возможности готовить",
+        description: "Демо-шаблон: продукты готовые к употреблению, без круп, макарон и соусов.",
+        householdType: "no_cooking",
+        excludedCategories: ["grains", "pasta", "oils_sauces"],
+      },
+      {
+        name: "Детский набор",
+        description: "Демо-шаблон: набор для семей с детьми, без чая и соусов.",
+        householdType: "child",
+        excludedCategories: ["tea", "oils_sauces"],
+      },
+    ])
+    .returning();
+
+  console.log("Создание требований демо-шаблонов...");
+  const templateRequirements: Array<[number, string, number, boolean, number]> = [
+    [0, "grains", 1, true, 3],
+    [0, "pasta", 1, true, 2],
+    [0, "canned", 2, true, 3],
+    [0, "tea", 1, false, 1],
+    [0, "sweets", 1, false, 1],
+    [1, "grains", 2, true, 3],
+    [1, "pasta", 2, true, 2],
+    [1, "canned", 4, true, 3],
+    [1, "oils_sauces", 1, true, 2],
+    [1, "tea", 1, false, 1],
+    [1, "sweets", 2, false, 1],
+    [1, "hygiene", 1, false, 1],
+    [2, "grains", 1, true, 3],
+    [2, "canned", 2, true, 3],
+    [2, "tea", 2, true, 2],
+    [2, "oils_sauces", 1, false, 1],
+    [2, "hygiene", 1, false, 1],
+    [3, "canned", 3, true, 3],
+    [3, "tea", 1, true, 2],
+    [3, "sweets", 2, true, 1],
+    [3, "hygiene", 1, false, 1],
+    [4, "baby_food", 3, true, 3],
+    [4, "canned", 1, true, 2],
+    [4, "sweets", 1, false, 1],
+    [4, "hygiene", 1, false, 2],
+  ];
+
+  await db.insert(kitTemplateRequirements).values(
+    templateRequirements.map(([templateIndex, category, minQuantity, required, priority]) => ({
+      templateId: createdTemplates[templateIndex].id,
+      category,
+      minQuantity: String(minQuantity),
+      required,
+      priority,
+    }))
+  );
+
+  console.log("Готово. Магазины: «Соточка», получатели: «Выручаем» и другие, склад и шаблоны наборов — демо.");
 }
 
 import { eq } from "drizzle-orm";

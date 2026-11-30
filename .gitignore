@@ -21,3 +21,7 @@ coverage/
 *.tsbuildinfo
 .playwright-cli/
 tmp/
+
+# internal working notes
+PROJECT.md
+docs/KITS-PLAN.md

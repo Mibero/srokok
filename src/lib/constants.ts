@@ -12,6 +12,17 @@ export const productCategories = [
   { value: "grocery", label: "Бакалея" },
 ];
 
+export const fundInventoryCategories = [
+  { value: "grains", label: "Крупы" },
+  { value: "pasta", label: "Макароны" },
+  { value: "canned", label: "Консервы" },
+  { value: "tea", label: "Чай" },
+  { value: "sweets", label: "Сладкое" },
+  { value: "oils_sauces", label: "Масло и соусы" },
+  { value: "baby_food", label: "Детское питание" },
+  { value: "hygiene", label: "Гигиена" },
+];
+
 export const urgencyLevels = [
   { value: "ok", label: "В норме" },
   { value: "attention", label: "Внимание" },
@@ -31,6 +42,29 @@ export const transferStatuses = [
   { value: "requested", label: "Запрошена" },
   { value: "confirmed", label: "Подтверждена" },
   { value: "completed", label: "Завершена" },
+];
+
+export const fundInventoryStatuses = [
+  { value: "received", label: "Принято" },
+  { value: "allocated", label: "В наборе" },
+  { value: "issued", label: "Выдано" },
+  { value: "written_off", label: "Списано" },
+];
+
+export const kitStatuses = [
+  { value: "planned", label: "Запланирован" },
+  { value: "assembling", label: "Собирается" },
+  { value: "assembled", label: "Собран" },
+  { value: "issued", label: "Выдан" },
+  { value: "cancelled", label: "Отменён" },
+];
+
+export const householdTypes = [
+  { value: "single", label: "Один человек" },
+  { value: "family", label: "Семья" },
+  { value: "elderly", label: "Пожилые" },
+  { value: "child", label: "С детьми" },
+  { value: "no_cooking", label: "Без готовки" },
 ];
 
 export const charities = [

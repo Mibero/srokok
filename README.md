@@ -30,7 +30,7 @@ pnpm install && pnpm db:migrate && pnpm seed
 pnpm dev
 ```
 
-Откройте http://localhost:3000. Первые две команды требуют Docker (впроекте использован colima) и Node.js 22+.
+Откройте http://localhost:3000. Первые две команды требуют Docker (в проекте использован colima) и Node.js 22+.
 
 > **Внимание:** `pnpm seed` очищает demo-таблицы и засевает их синтетическими данными заново. Не запускайте его на базе с реальными данными.
 
@@ -58,22 +58,37 @@ pnpm dev
 pnpm lint              # ESLint
 pnpm typecheck         # TypeScript (приложение)
 pnpm typecheck:scripts # TypeScript (скрипты)
-pnpm test              # Vitest, движок и целостность передач
+pnpm test              # Vitest, 39 тестов: движок, целостность передач, наборы
 pnpm build             # Next.js production build
 ```
 
-Реальные результаты на момент сдачи: lint — 0 ошибок, typecheck и typecheck:scripts — чисто, build — успешно.
+Реальные результаты на момент сдачи: lint — 0 ошибок, typecheck и typecheck:scripts — чисто, test — 39/39, build — успешно.
 
 ## Модель данных
 
 Схема — `src/db/schema.ts`: `stores`, `products`, `batches`, `charities`, `transfers`, `users`, `app_meta`. Данные синтетические: магазины «Соточка», товары, три организации-получателя, включая Благотворительный фонд «Выручаем».
+
+Модуль «СрокОк.Наборы» (MVP): отдельный склад Фонда и продуктовые наборы — таблицы `fund_inventory_items`, `kit_templates`, `kit_template_requirements`, `kits`, `kit_items` (аддитивная миграция 0004, `batches` и `transfers` не затронуты). Ограничения получателя на MVP — список исключаемых категорий `excluded_categories` в шаблоне набора, без персональных данных. Статусы и типы — в `src/lib/kits/domain.ts`. Реальной интеграции с Фондом нет.
+
+## Демо-данные склада и наборов (синтетические)
+
+`pnpm seed` засеивает склад Фонда и шаблоны наборов **синтетическими** демо-данными; никакие реальные данные X5 или Фонда не используются:
+
+- Склад: 27 позиций `fund_inventory_items` по 8 категориям (`grains`, `pasta`, `canned`, `tea`, `sweets`, `oils_sauces`, `baby_food`, `hygiene`, метки — в `fundInventoryCategories` в `src/lib/constants.ts`). Сроки: истекает сегодня, через 1–3 дня, через неделю, через месяц. Каждое имя позиции начинается с `[демо]`; `source_transfer_id` у всех `null` — это ручная приёмка демо-данных, записи в `transfers` не создаются и аналитика передач не задваивается.
+- Шаблоны наборов: «Один человек на 3 дня» (single), «Семья 2+1» (family), «Пожилой человек» (elderly), «Без возможности готовить» (no_cooking), «Детский набор» (child). Для каждого — требования по категориям (`minQuantity`, `required`, `priority`) в `kit_template_requirements`; у «Без возможности готовить» исключены `grains`/`pasta`/`oils_sauces`, у «Пожилого человека» — `baby_food`, у «Детского набора» — `tea`/`oils_sauces`.
+
+## Демо-сценарий модуля «Наборы»
+
+1. Открыть `/foundation/inventory` — склад Фонда: 27 демо-позиций, подсветка сроков, карточки метрик.
+2. Открыть `/foundation/kits/planner` — выбрать шаблон (например, «Один человек на 3 дня»), нажать «Рассчитать»: показано, сколько наборов можно собрать FEFO, какие товары в зоне риска и чего не хватает. Предпросмотр не меняет данные.
+3. Открыть `/foundation/report` — потенциальная оценочная стоимость остатков, выделенное в наборы, фактически выданное и списанное разделены. Запланированное не считается выданным.
 
 ## Конкурс
 
 - Правила: `docs/x5-rules.txt`, соответствие: `docs/CONTEST-COMPLIANCE.md`.
 - Сторонние компоненты и их лицензии (п.8.5 правил): `docs/THIRD-PARTY.md`.
 - Разработка велась в **терминальной версии Claude Code** (`claude` в macOS CLI). При создании проекта использован официальный виджет X5 Grechka (`claude plugin install x5-grechka-widget --marketplace grechka-coding/x5-club-widget`), установленный в тот же CLI.
-- Скриншот счётчика гречки **реальный** и хранится в `docs/screenshots/grechka-widget.png` (323 799 токенов = 323 пачки гречки, 30.11.2026); показания зафиксированы в `docs/grechka-check.md`.
+- Скриншот счётчика гречки **реальный** и хранится в `docs/screenshots/grechka-widget.png` (531 811 токенов = 531 пачка гречки, 30.11.2026); показания зафиксированы в `docs/grechka-check.md`.
 - Количество гречки не влияет на оценку жюри (п.5.4 правил); показания достоверные (п.4.5).
 
 ## Известные ограничения
@@ -81,6 +96,7 @@ pnpm build             # Next.js production build
 - Реальные интеграции с X5, кассами, ERP и Фондом не подключены — всё демонстрационное.
 - Магазины и организации вымышленные, персональных данных нет.
 - AI-советник опционален и не принимает решений о сроках, скидках и передачах.
+- Модуль «Наборы» (MVP): схема и демо-данные (миграция 0004, позиции `[демо]`); FEFO-планирование — `planKits` в `src/lib/kits/composer.ts` с тестами `tests/kits-composer.test.ts`; страницы `/foundation/inventory`, `/foundation/kits/planner`, `/foundation/report`; API `GET /api/foundation/inventory`, `GET /api/foundation/kit-templates`, `POST /api/foundation/kits/plan` (только предпросмотр, БД не меняет). Создание наборов (`POST /api/foundation/kits`), листы сборки и смена статусов — пока не реализованы, это roadmap.
 
 ## Лицензия
 

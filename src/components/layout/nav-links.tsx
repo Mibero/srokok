@@ -2,7 +2,10 @@
 
 import { cn } from "@/lib/utils";
 import {
+  Boxes,
   ChartLine,
+  ChartNoAxesCombined,
+  ClipboardList,
   HandHeart,
   LayoutDashboard,
   Package,
@@ -14,6 +17,9 @@ export const navItems = [
   { href: "/", label: "Дашборд", icon: LayoutDashboard },
   { href: "/batches", label: "Партии", icon: Package },
   { href: "/charity", label: "Передача НКО", icon: HandHeart },
+  { href: "/foundation/inventory", label: "Склад Фонда", icon: Boxes },
+  { href: "/foundation/kits/planner", label: "Планировщик", icon: ClipboardList },
+  { href: "/foundation/report", label: "Отчёт Фонду", icon: ChartNoAxesCombined },
   { href: "/analytics", label: "Аналитика", icon: ChartLine },
 ] as const;
 
