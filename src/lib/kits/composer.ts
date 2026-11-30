@@ -85,7 +85,7 @@ function isUsable(item: KitInventoryItem, now: Date): boolean {
   return (
     item.status === "received" &&
     item.quantity > 0 &&
-    daysUntil(item.expirationDate, now) >= 0
+    daysUntil(item.expirationDate, now) >= 1
   );
 }
 

@@ -1,3 +1,4 @@
+import { AdvisorButton } from "@/components/analytics/advisor-button";
 import { DynamicsChart, WasteByCategoryChart } from "@/components/analytics/charts";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -102,6 +103,13 @@ export default async function AnalyticsPage() {
           </CardContent>
         </Card>
       </div>
+      <AdvisorButton
+        aggregates={categoryData.map((row) => ({
+          category: row.category,
+          quantity: row.disposedKg,
+          daysLeft: 3,
+        }))}
+      />
     </>
   );
 }

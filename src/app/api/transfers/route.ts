@@ -1,5 +1,5 @@
 import { db } from "@/db";
-import { batches, transfers } from "@/db/schema";
+import { batches, charities, transfers } from "@/db/schema";
 import { canReserveForDonation } from "@/lib/expiry/engine";
 import { computeRequestFingerprint, reservingStatuses } from "@/lib/transfer-integrity";
 import { and, eq, inArray, sql } from "drizzle-orm";
@@ -31,25 +31,31 @@ export async function POST(request: Request) {
 
   const fingerprint = computeRequestFingerprint({ charityId, batchId, quantity });
 
-  const [existing] = await db
-    .select()
-    .from(transfers)
-    .where(eq(transfers.idempotencyKey, idempotencyKey));
-  if (existing) {
-    if (existing.requestFingerprint !== fingerprint) {
-      return NextResponse.json(
-        { error: "Ключ идемпотентности уже использован с другим составом запроса." },
-        { status: 409 }
-      );
-    }
-    if (existing.status === "disputed") {
-      return NextResponse.json({ error: disputeReason }, { status: 409 });
-    }
-    return NextResponse.json({ ok: true, idempotent: true, transferId: existing.id });
-  }
-
   try {
     const result = await db.transaction(async tx => {
+      const [existing] = await tx
+        .select()
+        .from(transfers)
+        .where(eq(transfers.idempotencyKey, idempotencyKey))
+        .for("update");
+      if (existing) {
+        if (existing.requestFingerprint !== fingerprint) {
+          return { outcome: "error", status: 409, error: "Ключ идемпотентности уже использован с другим составом запроса." } as const;
+        }
+        if (existing.status === "disputed") {
+          return { outcome: "error", status: 409, error: disputeReason } as const;
+        }
+        return { outcome: "idempotent", transferId: existing.id } as const;
+      }
+
+      const [charity] = await tx
+        .select({ id: charities.id })
+        .from(charities)
+        .where(eq(charities.id, charityId));
+      if (!charity) {
+        return { outcome: "error", status: 400, error: "Организация не найдена." } as const;
+      }
+
       const [batch] = await tx
         .select()
         .from(batches)
@@ -136,6 +142,9 @@ export async function POST(request: Request) {
 
     if (result.outcome === "error") {
       return NextResponse.json({ error: result.error }, { status: result.status });
+    }
+    if (result.outcome === "idempotent") {
+      return NextResponse.json({ ok: true, idempotent: true, transferId: result.transferId });
     }
     return NextResponse.json({ ok: true, transferId: result.transferId });
   } catch (error) {

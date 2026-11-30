@@ -207,3 +207,30 @@ describe("planKits", () => {
     ]);
   });
 });
+
+describe("minimum remaining shelf life", () => {
+  it("excludes items expiring today from kits", () => {
+    const expiringToday = item({
+      id: "today",
+      productName: "Печенье",
+      category: "sweets",
+      expirationDate: new Date("2026-11-30T23:00:00Z"),
+      quantity: 10,
+    });
+    const tomorrow = item({
+      id: "tomorrow",
+      productName: "Вафли",
+      category: "sweets",
+      expirationDate: new Date("2026-12-01T12:00:00Z"),
+      quantity: 5,
+    });
+    const plan = planKits(
+      [expiringToday, tomorrow],
+      template,
+      [requirement({ category: "sweets", minQuantity: 1 })],
+      now
+    );
+    expect(plan.plannedKits).toHaveLength(5);
+    expect(plan.plannedKits[0].items[0].productName).toBe("Вафли");
+  });
+});

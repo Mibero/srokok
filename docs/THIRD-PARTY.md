@@ -9,7 +9,6 @@
 | @radix-ui/react-slot | ^1.5.0 | MIT |
 | class-variance-authority | ^0.7.1 | Apache-2.0 |
 | clsx | ^2.1.1 | MIT |
-| cn | ^0.5.2 | MIT |
 | dotenv | ^18.0.10 | BSD-2-Clause |
 | drizzle-orm | ^0.45.4 | Apache-2.0 |
 | lucide-react | ^1.83.0 | ISC |

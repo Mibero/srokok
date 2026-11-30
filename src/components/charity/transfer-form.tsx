@@ -51,25 +51,29 @@ export function TransferForm({
       setNotice("Заполните организацию, партию и положительное количество.");
       return;
     }
-    const response = await fetch("/api/transfers", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        charityId,
-        batchId,
-        quantity: amount,
-        idempotencyKey: `${batchId}:${charityId}:${quantity}`,
-        expectedVersion: batches.find(b => b.id === batchId)?.version ?? 1,
-      }),
-    });
-    const data = await response.json();
-    if (!response.ok) {
-      setNotice(data.error ?? "Не удалось создать передачу.");
-      return;
+    try {
+      const response = await fetch("/api/transfers", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          charityId,
+          batchId,
+          quantity: amount,
+          idempotencyKey: crypto.randomUUID(),
+          expectedVersion: batches.find(b => b.id === batchId)?.version ?? 1,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        setNotice(data.error ?? "Не удалось создать передачу.");
+        return;
+      }
+      setNotice("Передача зарегистрирована и попадёт в отчёт Фонда.");
+      setQuantity("");
+      window.location.reload();
+    } catch {
+      setNotice("Не удалось связаться с сервером. Попробуйте ещё раз.");
     }
-    setNotice("Передача зарегистрирована и попадёт в отчёт Фонда.");
-    setQuantity("");
-    window.location.reload();
   };
 
   return (
@@ -176,6 +180,15 @@ export function TransferRequests({ rows }: { rows: TransferRequestRow[] }) {
     requested: "Запрошена",
     confirmed: "Подтверждена",
     completed: "Завершена",
+    disputed: "На проверке",
+    cancelled: "Отменена",
+    rejected: "Отклонена",
+  };
+  const statusVariant: Record<string, "success" | "destructive" | "secondary"> = {
+    completed: "success",
+    disputed: "destructive",
+    cancelled: "destructive",
+    rejected: "destructive",
   };
   return (
     <div className="flex flex-col gap-2">
@@ -190,7 +203,7 @@ export function TransferRequests({ rows }: { rows: TransferRequestRow[] }) {
               {row.charityName} · {row.quantity} ед. · {row.transferredAt}
             </span>
           </div>
-          <Badge variant={row.status === "completed" ? "success" : "secondary"}>
+          <Badge variant={statusVariant[row.status] ?? "secondary"}>
             {statusLabel[row.status] ?? row.status}
           </Badge>
         </div>
