@@ -267,7 +267,7 @@ pnpm build             # производственная сборка
 - Правила: `docs/x5-rules.txt`, соответствие: `docs/CONTEST-COMPLIANCE.md`.
 - Сторонние компоненты и лицензии: `docs/THIRD-PARTY.md`.
 - При создании проекта использован официальный виджет X5 Grechka в Claude Code.
-- Скриншот счётчика: `docs/screenshots/grechka-widget.png` — 604 673 токена, 604 пачки гречки, 30.11.2026. Подробности: `docs/grechka-check.md`.
+- Скриншот счётчика: `docs/screenshots/grechka-widget.png` — 623 085 токенов, 623 пачки гречки, 30.11.2026. Подробности: `docs/grechka-check.md`.
 - Количество гречки не влияет на оценку жюри (п.5.4 правил).
 
 ---
