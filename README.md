@@ -66,8 +66,8 @@ pnpm build   # Next.js production build
 ## Конкурс
 
 - Правила: `docs/x5-rules.txt`, соответствие: `docs/CONTEST-COMPLIANCE.md`.
-- При создании проекта использован официальный виджет X5 Grechka в Claude Code (`claude plugin install x5-grechka-widget --marketplace grechka-coding/x5-club-widget`).
-- Скриншот счётчика гречки — `docs/grechka-check.md` (будет добавлен после снятия в графической сессии Claude Code).
+- Разработка велась в **терминальной версии Claude Code** (`claude` в macOS CLI). При создании проекта использован официальный виджет X5 Grechka (`claude plugin install x5-grechka-widget --marketplace grechka-coding/x5-club-widget`), установленный в тот же CLI.
+- Скриншот счётчика гречки снимается из терминала командой `/чек` в активной сессии Claude Code; вывод команды сохраняется в `docs/grechka-check.md`.
 - Количество гречки не влияет на оценку жюри (п.5.4 правил); показания достоверные (п.4.5).
 
 ## Известные ограничения
