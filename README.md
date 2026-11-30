@@ -226,7 +226,7 @@ pnpm test              # автотесты
 pnpm build             # производственная сборка
 ```
 
-Реальные результаты на момент сдачи: lint — 0 ошибок, typecheck и typecheck:scripts — чисто, test — 42 из 42, build — успешно.
+Реальные результаты на момент сдачи: lint — 0 ошибок, typecheck и typecheck:scripts — чисто, test — 44 из 44, build — успешно.
 
 Важно: перед `pnpm build` остановите `pnpm dev` через `Ctrl+C`. Если запустить сборку поверх работающего dev-сервера, оба процесса начнут писать в папку `.next` и приложение может выдать ошибку `__webpack_modules__[moduleId] is not a function`. После сборки удалите `.next` и запустите `pnpm dev` снова.
 
