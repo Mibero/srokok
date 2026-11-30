@@ -157,7 +157,8 @@ export function planKits(
       }
 
       const candidates = ordered.filter(
-        (candidate) => candidate.category === requirement.category
+        (candidate) =>
+          candidate.category === requirement.category && candidate.remaining > 0
       );
       const availableQuantity = candidates.reduce(
         (sum, candidate) => sum + candidate.remaining,
@@ -196,6 +197,7 @@ export function planKits(
       for (const candidate of candidates) {
         if (toTake <= 0) break;
         const take = Math.min(toTake, candidate.remaining);
+        if (take <= 0) continue;
         candidate.remaining -= take;
         toTake -= take;
         attemptItems.push({

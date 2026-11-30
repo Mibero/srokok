@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  availableAfterReservations,
   calculateReservedQuantity,
   computeRequestFingerprint,
   decideReservation,
@@ -103,5 +104,16 @@ describe("computeRequestFingerprint", () => {
     expect(computeRequestFingerprint({ charityId: "a", batchId: "b", quantity: 3 })).not.toBe(
       computeRequestFingerprint({ charityId: "d", batchId: "b", quantity: 3 })
     );
+  });
+});
+
+describe("fractional quantities", () => {
+  it("reserves 0.100 then 0.200 from 0.300 without float drift", () => {
+    const existing = [{ quantity: 0.1, status: "requested" as const }];
+    const decision = decideReservation(0.3, existing, 0.2);
+    expect(decision.allowed).toBe(true);
+    expect(decision.availableQuantity).toBe(0);
+    expect(decision.nextBatchStatus).toBe("reserved");
+    expect(availableAfterReservations(0.3, [{ quantity: "0.100" }, { quantity: "0.200" }])).toBe(0);
   });
 });

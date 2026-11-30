@@ -31,10 +31,28 @@ export function isReservingStatus(status: TransferStatus): boolean {
   return (reservingStatuses as readonly string[]).includes(status);
 }
 
+export const QUANTITY_SCALE = 1000;
+
+export function toMilli(value: number | string): number {
+  return Math.round(Number(value) * QUANTITY_SCALE);
+}
+
+export function fromMilli(value: number): number {
+  return Math.round(value) / QUANTITY_SCALE;
+}
+
+export function hasValidPrecision(value: number | string): boolean {
+  const text = String(value);
+  const match = /^\d+(?:\.(\d+))?$/.exec(text);
+  if (!match) return false;
+  return (match[1]?.length ?? 0) <= 3;
+}
+
 export function calculateReservedQuantity(existing: TransferQuantity[]): number {
-  return existing
+  const milli = existing
     .filter(transfer => isReservingStatus(transfer.status))
-    .reduce((sum, transfer) => sum + Number(transfer.quantity), 0);
+    .reduce((sum, transfer) => sum + toMilli(transfer.quantity), 0);
+  return fromMilli(milli);
 }
 
 export function calculateAvailableQuantity(
@@ -48,13 +66,11 @@ export function availableAfterReservations(
   batchQuantity: number,
   reservations: Array<{ quantity: string | number }>
 ): number {
-  return calculateAvailableQuantity(
-    batchQuantity,
-    reservations.map((reservation) => ({
-      quantity: reservation.quantity,
-      status: "requested" as const,
-    }))
+  const reserved = reservations.reduce(
+    (sum, reservation) => sum + toMilli(reservation.quantity),
+    0
   );
+  return fromMilli(Math.max(0, toMilli(batchQuantity) - reserved));
 }
 
 export function decideReservation(
@@ -62,27 +78,31 @@ export function decideReservation(
   existing: TransferQuantity[],
   requestedQuantity: number
 ): ReservationDecision {
-  const reservedQuantity = calculateReservedQuantity(existing);
-  const availableQuantity = batchQuantity - reservedQuantity;
+  const batchMilli = toMilli(batchQuantity);
+  const reservedMilli = existing
+    .filter(transfer => isReservingStatus(transfer.status))
+    .reduce((sum, transfer) => sum + toMilli(transfer.quantity), 0);
+  const availableMilli = Math.max(0, batchMilli - reservedMilli);
+  const requestedMilli = toMilli(requestedQuantity);
 
-  if (requestedQuantity <= 0 || requestedQuantity > availableQuantity) {
+  if (requestedMilli <= 0 || requestedMilli > availableMilli) {
     return {
       allowed: false,
-      reservedQuantity,
-      availableQuantity,
-      reservedAfter: reservedQuantity,
+      reservedQuantity: fromMilli(reservedMilli),
+      availableQuantity: fromMilli(availableMilli),
+      reservedAfter: fromMilli(reservedMilli),
       nextBatchStatus: "active",
     };
   }
 
-  const reservedAfter = reservedQuantity + requestedQuantity;
+  const reservedAfterMilli = reservedMilli + requestedMilli;
 
   return {
     allowed: true,
-    reservedQuantity,
-    availableQuantity: batchQuantity - reservedAfter,
-    reservedAfter,
-    nextBatchStatus: reservedAfter === batchQuantity ? "reserved" : "active",
+    reservedQuantity: fromMilli(reservedMilli),
+    availableQuantity: fromMilli(batchMilli - reservedAfterMilli),
+    reservedAfter: fromMilli(reservedAfterMilli),
+    nextBatchStatus: reservedAfterMilli === batchMilli ? "reserved" : "active",
   };
 }
 

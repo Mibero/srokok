@@ -1,19 +1,17 @@
 import { db } from "@/db";
 import { batches, charities, products, stores, transfers } from "@/db/schema";
 import { canReserveForDonation, resolveThresholds } from "@/lib/expiry/engine";
-import { availableAfterReservations, computeRequestFingerprint, reservingStatuses } from "@/lib/transfer-integrity";
+import { availableAfterReservations, computeRequestFingerprint, hasValidPrecision, reservingStatuses } from "@/lib/transfer-integrity";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 class BatchVersionConflictError extends Error {}
 
 function isUniqueViolation(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error as { code?: unknown }).code === "23505"
-  );
+  if (typeof error !== "object" || error === null) return false;
+  const direct = (error as { code?: unknown }).code === "23505";
+  const cause = (error as { cause?: { code?: unknown } }).cause?.code === "23505";
+  return direct || cause;
 }
 
 const disputeReason = "Запрошенное количество превышает остаток. Передача вынесена на ручную проверку.";
@@ -39,6 +37,7 @@ export async function POST(request: Request) {
     !uuidPattern.test(batchId) ||
     !Number.isFinite(quantity) ||
     quantity <= 0 ||
+    !hasValidPrecision(String(payload.quantity ?? "")) ||
     !idempotencyKey
   ) {
     return NextResponse.json({ error: "Некорректные параметры передачи." }, { status: 400 });
@@ -85,6 +84,20 @@ export async function POST(request: Request) {
       const batch = batchRow?.batch;
       if (!batch) {
         return { outcome: "error", status: 404, error: "Партия не найдена." } as const;
+      }
+
+      const [keyAfterLock] = await tx
+        .select()
+        .from(transfers)
+        .where(eq(transfers.idempotencyKey, idempotencyKey));
+      if (keyAfterLock) {
+        if (keyAfterLock.requestFingerprint !== fingerprint) {
+          return { outcome: "error", status: 409, error: "Ключ идемпотентности уже использован с другим составом запроса." } as const;
+        }
+        if (keyAfterLock.status === "disputed") {
+          return { outcome: "error", status: 409, error: disputeReason } as const;
+        }
+        return { outcome: "idempotent", transferId: keyAfterLock.id } as const;
       }
 
       if (batch.version !== expectedVersion) {
@@ -176,13 +189,16 @@ export async function POST(request: Request) {
         .select()
         .from(transfers)
         .where(eq(transfers.idempotencyKey, idempotencyKey));
-      if (existing && existing.requestFingerprint === fingerprint) {
-        return NextResponse.json({ ok: true, idempotent: true, transferId: existing.id });
+      if (!existing || existing.requestFingerprint !== fingerprint) {
+        return NextResponse.json(
+          { error: "Ключ идемпотентности уже использован с другим составом запроса." },
+          { status: 409 }
+        );
       }
-      return NextResponse.json(
-        { error: "Ключ идемпотентности уже использован с другим составом запроса." },
-        { status: 409 }
-      );
+      if (existing.status === "disputed") {
+        return NextResponse.json({ error: disputeReason }, { status: 409 });
+      }
+      return NextResponse.json({ ok: true, idempotent: true, transferId: existing.id });
     }
     throw error;
   }

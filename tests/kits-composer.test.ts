@@ -234,3 +234,21 @@ describe("minimum remaining shelf life", () => {
     expect(plan.plannedKits[0].items[0].productName).toBe("Вафли");
   });
 });
+
+describe("FEFO zero-quantity positions", () => {
+  it("moves to the next canned item instead of emitting a zero line", () => {
+    const firstCan = item({ id: "can-1", productName: "Фасоль", category: "canned", quantity: 1, expirationDate: new Date("2026-12-01T12:00:00Z") });
+    const secondCan = item({ id: "can-2", productName: "Томаты", category: "canned", quantity: 1, expirationDate: new Date("2026-12-05T12:00:00Z") });
+    const grains = item({ id: "grain", productName: "Крупа", category: "grains", quantity: 2, expirationDate: new Date("2026-12-20T12:00:00Z") });
+    const plan = planKits(
+      [grains, firstCan, secondCan],
+      template,
+      [requirement({ category: "grains" }), requirement({ category: "canned", minQuantity: 1 })],
+      now,
+      2
+    );
+    expect(plan.summary.plannedKitsCount).toBe(2);
+    expect(plan.plannedKits.every((kit) => kit.items.every((line) => line.quantity > 0))).toBe(true);
+    expect(plan.plannedKits[1].items.find((line) => line.category === "canned")?.productName).toBe("Томаты");
+  });
+});

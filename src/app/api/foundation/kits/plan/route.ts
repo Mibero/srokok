@@ -11,10 +11,16 @@ import { NextResponse } from "next/server";
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function POST(request: Request) {
-  const body = await request.json();
-  const templateId = String(body.templateId ?? "");
-  const desiredRaw = body.desiredCount;
-  const asOfRaw = body.asOfDate;
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Некорректный JSON." }, { status: 400 });
+  }
+  const payload = body as Record<string, unknown>;
+  const templateId = String(payload.templateId ?? "");
+  const desiredRaw = payload.desiredCount;
+  const asOfRaw = payload.asOfDate;
 
   if (!uuidPattern.test(templateId)) {
     return NextResponse.json({ error: "Некорректный templateId." }, { status: 400 });

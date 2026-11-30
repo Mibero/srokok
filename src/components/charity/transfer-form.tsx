@@ -22,7 +22,7 @@ import {
 import { charities } from "@/lib/constants";
 import { Badge } from "@/components/ui/badge";
 import { HandHeart } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type TransferBatchOption = {
   id: string;
@@ -41,10 +41,18 @@ export function TransferForm({
   const [batchId, setBatchId] = useState("");
   const [quantity, setQuantity] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const idempotencyKeyRef = useRef(crypto.randomUUID());
   const hasBatches = batches.length > 0;
+
+  useEffect(() => {
+    idempotencyKeyRef.current = crypto.randomUUID();
+  }, [charityId, batchId, quantity]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
     setNotice(null);
     const amount = Number(quantity);
     if (!charityId || !batchId || !Number.isFinite(amount) || amount <= 0) {
@@ -59,7 +67,7 @@ export function TransferForm({
           charityId,
           batchId,
           quantity: amount,
-          idempotencyKey: crypto.randomUUID(),
+          idempotencyKey: idempotencyKeyRef.current,
           expectedVersion: batches.find(b => b.id === batchId)?.version ?? 1,
         }),
       });
@@ -73,6 +81,8 @@ export function TransferForm({
       window.location.reload();
     } catch {
       setNotice("Не удалось связаться с сервером. Попробуйте ещё раз.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -147,8 +157,8 @@ export function TransferForm({
             <HandHeart className="size-4" />
             Передача попадает в прозрачный журнал отчётности фонда
           </p>
-          <Button type="submit" disabled={!hasBatches}>
-            Передать
+          <Button type="submit" disabled={!hasBatches || submitting}>
+            {submitting ? "Отправка…" : "Передать"}
           </Button>
         </CardFooter>
       </form>
