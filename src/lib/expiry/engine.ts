@@ -176,9 +176,10 @@ export function assessBatch(
 export function canReserveForDonation(
   batch: BatchInput,
   now: Date,
-  requestedQuantity: number
+  requestedQuantity: number,
+  thresholds: Thresholds = defaultThresholds
 ): { allowed: boolean; reason: string } {
-  const result = assessBatch(batch, now);
+  const result = assessBatch(batch, now, thresholds);
   if (result.daysLeft < 0) {
     return { allowed: false, reason: "Просроченный товар нельзя передавать" };
   }

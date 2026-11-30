@@ -9,6 +9,22 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: srokok
+          POSTGRES_PASSWORD: srokok
+          POSTGRES_DB: srokok
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U srokok -d srokok"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://srokok:srokok@localhost:5432/srokok
     steps:
       - uses: actions/checkout@v4
 
@@ -23,6 +39,15 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Prepare environment
+        run: cp .env.example .env.local
+
+      - name: Apply migrations
+        run: pnpm db:migrate
+
+      - name: Seed demo data
+        run: pnpm seed
 
       - name: Lint
         run: pnpm lint

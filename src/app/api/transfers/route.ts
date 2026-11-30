@@ -1,22 +1,37 @@
 import { db } from "@/db";
-import { batches, charities, transfers } from "@/db/schema";
-import { canReserveForDonation } from "@/lib/expiry/engine";
-import { computeRequestFingerprint, reservingStatuses } from "@/lib/transfer-integrity";
+import { batches, charities, products, stores, transfers } from "@/db/schema";
+import { canReserveForDonation, resolveThresholds } from "@/lib/expiry/engine";
+import { availableAfterReservations, computeRequestFingerprint, reservingStatuses } from "@/lib/transfer-integrity";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 class BatchVersionConflictError extends Error {}
 
+function isUniqueViolation(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === "23505"
+  );
+}
+
 const disputeReason = "Запрошенное количество превышает остаток. Передача вынесена на ручную проверку.";
 const versionConflictReason = "Партия изменена. Обновите данные и повторите.";
 
 export async function POST(request: Request) {
-  const body = await request.json();
-  const charityId = String(body.charityId ?? "");
-  const batchId = String(body.batchId ?? "");
-  const quantity = Number(body.quantity);
-  const idempotencyKey = String(body.idempotencyKey ?? "");
-  const expectedVersion = Number(body.expectedVersion ?? 1);
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Некорректный JSON." }, { status: 400 });
+  }
+  const payload = body as Record<string, unknown>;
+  const charityId = String(payload.charityId ?? "");
+  const batchId = String(payload.batchId ?? "");
+  const quantity = Number(payload.quantity);
+  const idempotencyKey = String(payload.idempotencyKey ?? "");
+  const expectedVersion = Number(payload.expectedVersion ?? 1);
 
   const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (
@@ -56,11 +71,18 @@ export async function POST(request: Request) {
         return { outcome: "error", status: 400, error: "Организация не найдена." } as const;
       }
 
-      const [batch] = await tx
-        .select()
+      const [batchRow] = await tx
+        .select({
+          batch: batches,
+          category: products.category,
+          categoryThresholds: stores.categoryThresholds,
+        })
         .from(batches)
+        .innerJoin(products, eq(batches.productId, products.id))
+        .innerJoin(stores, eq(batches.storeId, stores.id))
         .where(eq(batches.id, batchId))
-        .for("update");
+        .for("update", { of: [batches] });
+      const batch = batchRow?.batch;
       if (!batch) {
         return { outcome: "error", status: 404, error: "Партия не найдена." } as const;
       }
@@ -72,14 +94,15 @@ export async function POST(request: Request) {
       const check = canReserveForDonation(
         {
           id: batch.id,
-          category: "",
+          category: batchRow.category,
           quantity: Number(batch.quantity),
           price: Number(batch.price),
           expiresAt: batch.expiresAt,
           status: batch.status,
         },
         new Date(),
-        quantity
+        quantity,
+        resolveThresholds(batchRow.categoryThresholds, batchRow.category)
       );
       if (!check.allowed) {
         return { outcome: "error", status: 409, error: check.reason } as const;
@@ -91,13 +114,10 @@ export async function POST(request: Request) {
         .where(
           and(eq(transfers.batchId, batchId), inArray(transfers.status, [...reservingStatuses]))
         );
-      const reservedQuantity = reservedRows.reduce(
-        (sum, row) => sum + Number(row.quantity),
-        0
-      );
       const batchQuantity = Number(batch.quantity);
+      const available = availableAfterReservations(batchQuantity, reservedRows);
 
-      if (reservedQuantity + quantity > batchQuantity) {
+      if (quantity > available) {
         await tx.insert(transfers).values({
           batchId,
           charityId,
@@ -123,7 +143,7 @@ export async function POST(request: Request) {
         })
         .returning({ id: transfers.id });
 
-      const availableAfter = batchQuantity - reservedQuantity - quantity;
+      const availableAfter = available - quantity;
       const updated = await tx
         .update(batches)
         .set({
@@ -150,6 +170,19 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof BatchVersionConflictError) {
       return NextResponse.json({ error: versionConflictReason }, { status: 409 });
+    }
+    if (isUniqueViolation(error)) {
+      const [existing] = await db
+        .select()
+        .from(transfers)
+        .where(eq(transfers.idempotencyKey, idempotencyKey));
+      if (existing && existing.requestFingerprint === fingerprint) {
+        return NextResponse.json({ ok: true, idempotent: true, transferId: existing.id });
+      }
+      return NextResponse.json(
+        { error: "Ключ идемпотентности уже использован с другим составом запроса." },
+        { status: 409 }
+      );
     }
     throw error;
   }

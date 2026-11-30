@@ -10,8 +10,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { db } from "@/db";
-import { batches, charities, products, transfers } from "@/db/schema";
-import { assessBatch } from "@/lib/expiry/engine";
+import { batches, charities, products, stores, transfers } from "@/db/schema";
+import { assessBatch, resolveThresholds } from "@/lib/expiry/engine";
 import { partnerFund } from "@/lib/constants";
 import { eq } from "drizzle-orm";
 import { HandHeart, Package, TriangleAlert, Wallet } from "lucide-react";
@@ -30,9 +30,11 @@ export default async function DashboardPage() {
       price: batches.price,
       expiresAt: batches.expiresAt,
       status: batches.status,
+      categoryThresholds: stores.categoryThresholds,
     })
     .from(batches)
-    .innerJoin(products, eq(batches.productId, products.id));
+    .innerJoin(products, eq(batches.productId, products.id))
+    .innerJoin(stores, eq(batches.storeId, stores.id));
 
   const risks = rows.map(row =>
     assessBatch(
@@ -44,7 +46,8 @@ export default async function DashboardPage() {
         expiresAt: row.expiresAt,
         status: row.status,
       },
-      now
+      now,
+      resolveThresholds(row.categoryThresholds, row.category)
     )
   );
 

@@ -176,3 +176,13 @@ describe("transfer integrity", () => {
     expect(total <= batchQuantity).toBe(true);
   });
 });
+
+describe("canReserveForDonation with store thresholds", () => {
+  it("uses category thresholds for the risk decision", () => {
+    const expiring = new Date("2026-12-05T12:00:00Z");
+    const testBatch = batch({ expiresAt: expiring });
+    const custom = { attentionDays: 10, riskDays: 6, criticalDays: 2 };
+    const result = canReserveForDonation(testBatch, now, 1, custom);
+    expect(result.allowed).toBe(true);
+  });
+});

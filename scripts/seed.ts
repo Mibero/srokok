@@ -26,6 +26,13 @@ function daysFromNow(days: number): Date {
 }
 
 async function seed() {
+  const databaseUrl = process.env.DATABASE_URL ?? "";
+  const isLocal = /@localhost|127\.0\.0\.1/.test(databaseUrl);
+  if (!isLocal && process.env.ALLOW_DESTRUCTIVE_SEED !== "1") {
+    throw new Error(
+      "Seed очищает таблицы. Разрешено только для локальной БД (localhost/127.0.0.1) или с ALLOW_DESTRUCTIVE_SEED=1."
+    );
+  }
   console.log("Очистка демо-данных...");
   await db.delete(kitItems);
   await db.delete(kits);

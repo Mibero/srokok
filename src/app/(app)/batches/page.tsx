@@ -2,7 +2,7 @@ import { BatchesTable } from "@/components/batches/batches-table";
 import { PageHeader } from "@/components/layout/page-header";
 import { db } from "@/db";
 import { batches, products, stores } from "@/db/schema";
-import { assessBatch } from "@/lib/expiry/engine";
+import { assessBatch, resolveThresholds } from "@/lib/expiry/engine";
 import { eq } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +20,7 @@ export default async function BatchesPage() {
       status: batches.status,
       storeId: batches.storeId,
       storeName: stores.name,
+      categoryThresholds: stores.categoryThresholds,
     })
     .from(batches)
     .innerJoin(products, eq(batches.productId, products.id))
@@ -36,7 +37,8 @@ export default async function BatchesPage() {
         expiresAt: row.expiresAt,
         status: row.status,
       },
-      now
+      now,
+      resolveThresholds(row.categoryThresholds, row.category)
     );
     return {
       id: row.id,

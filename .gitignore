@@ -25,4 +25,5 @@ tmp/
 # internal working notes and artifacts
 PROJECT.md
 docs/KITS-PLAN.md
+srokok_prompts/
 output/

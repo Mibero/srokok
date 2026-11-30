@@ -41,7 +41,20 @@ export function calculateAvailableQuantity(
   batchQuantity: number,
   existing: TransferQuantity[]
 ): number {
-  return batchQuantity - calculateReservedQuantity(existing);
+  return Math.max(0, batchQuantity - calculateReservedQuantity(existing));
+}
+
+export function availableAfterReservations(
+  batchQuantity: number,
+  reservations: Array<{ quantity: string | number }>
+): number {
+  return calculateAvailableQuantity(
+    batchQuantity,
+    reservations.map((reservation) => ({
+      quantity: reservation.quantity,
+      status: "requested" as const,
+    }))
+  );
 }
 
 export function decideReservation(

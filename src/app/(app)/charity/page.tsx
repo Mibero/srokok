@@ -10,8 +10,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { db } from "@/db";
 import { batches, charities, products, transfers } from "@/db/schema";
 import { assessBatch } from "@/lib/expiry/engine";
+import { availableAfterReservations, reservingStatuses } from "@/lib/transfer-integrity";
 import { partnerFund } from "@/lib/constants";
-import { eq } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { FileText } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -53,6 +54,16 @@ export default async function CharityPage() {
     .from(batches)
     .innerJoin(products, eq(batches.productId, products.id));
 
+  const reservedByBatch = new Map<string, number>();
+  const reservedRows = await db
+    .select({ batchId: transfers.batchId, total: sql<string>`coalesce(sum(${transfers.quantity}), 0)` })
+    .from(transfers)
+    .where(inArray(transfers.status, [...reservingStatuses]))
+    .groupBy(transfers.batchId);
+  for (const reserved of reservedRows) {
+    reservedByBatch.set(reserved.batchId, Number(reserved.total));
+  }
+
   const options: TransferBatchOption[] = batchRows
     .map(row => {
       const risk = assessBatch(
@@ -66,15 +77,33 @@ export default async function CharityPage() {
         },
         new Date()
       );
+      const availableQuantity = availableAfterReservations(Number(row.quantity), [
+        { quantity: reservedByBatch.get(row.id) ?? 0 },
+      ]);
       return {
         id: row.id,
-        label: `${row.productName} · ${row.quantity} ед. · ${risk.daysLeft} дн.`,
-        availableQuantity: Number(row.quantity),
+        label: `${row.productName} · свободно ${availableQuantity} ед. · ${risk.daysLeft} дн.`,
+        availableQuantity,
         unit: "ед.",
         version: row.version,
       };
     })
-    .filter(option => option.availableQuantity > 0);
+    .filter(option => {
+      const row = batchRows.find(batch => batch.id === option.id);
+      if (!row || row.status !== "active") return false;
+      const risk = assessBatch(
+        {
+          id: row.id,
+          category: "",
+          quantity: Number(row.quantity),
+          price: Number(row.price),
+          expiresAt: row.expiresAt,
+          status: row.status,
+        },
+        new Date()
+      );
+      return risk.action !== "manager_check" && risk.action !== "quarantine" && option.availableQuantity > 0;
+    });
 
   return (
     <>

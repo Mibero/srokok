@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { db } from "@/db";
 import { batches, products, transfers } from "@/db/schema";
-import { assessBatch } from "@/lib/expiry/engine";
+import { assessBatch, daysUntil } from "@/lib/expiry/engine";
 import { productCategories } from "@/lib/constants";
 import { eq } from "drizzle-orm";
 
@@ -32,6 +32,7 @@ export default async function AnalyticsPage() {
 
   const now = new Date();
   const byCategory = new Map<string, number>();
+  const minDaysByCategory = new Map<string, number>();
   for (const row of rows) {
     const risk = assessBatch(
       {
@@ -47,12 +48,21 @@ export default async function AnalyticsPage() {
     if (risk.action === "quarantine" || risk.action === "donate") {
       byCategory.set(row.category, (byCategory.get(row.category) ?? 0) + risk.quantityAtRisk);
     }
+    if (row.status === "active") {
+      const days = daysUntil(row.expiresAt, now);
+      const current = minDaysByCategory.get(row.category);
+      if (current === undefined || days < current) {
+        minDaysByCategory.set(row.category, days);
+      }
+    }
   }
 
   const categoryData = productCategories
     .map(category => ({
       category: category.label,
       disposedKg: Math.round((byCategory.get(category.value) ?? 0) * 10) / 10,
+      quantityAtRisk: byCategory.get(category.value) ?? 0,
+      daysLeft: minDaysByCategory.get(category.value) ?? 0,
     }))
     .filter(row => row.disposedKg > 0);
 
@@ -91,9 +101,9 @@ export default async function AnalyticsPage() {
             <WasteByCategoryChart data={categoryData} />
           </CardContent>
         </Card>
-        <Card className="py-5">
+        <Card className="border-dashed py-5">
           <CardHeader className="px-5">
-            <CardTitle className="text-base">Динамика списаний и передач</CardTitle>
+            <CardTitle className="text-base">Демонстрационная динамика списаний и передач</CardTitle>
             <CardDescription>
               Демонстрационная динамика по неделям: списания и передачи Фонду
             </CardDescription>
@@ -106,8 +116,8 @@ export default async function AnalyticsPage() {
       <AdvisorButton
         aggregates={categoryData.map((row) => ({
           category: row.category,
-          quantity: row.disposedKg,
-          daysLeft: 3,
+          quantity: row.quantityAtRisk,
+          daysLeft: row.daysLeft,
         }))}
       />
     </>
