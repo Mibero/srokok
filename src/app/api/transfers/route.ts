@@ -1,8 +1,14 @@
 import { db } from "@/db";
 import { batches, transfers } from "@/db/schema";
 import { canReserveForDonation } from "@/lib/expiry/engine";
-import { eq, sql } from "drizzle-orm";
+import { computeRequestFingerprint, reservingStatuses } from "@/lib/transfer-integrity";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
+
+class BatchVersionConflictError extends Error {}
+
+const disputeReason = "Запрошенное количество превышает остаток. Передача вынесена на ручную проверку.";
+const versionConflictReason = "Партия изменена. Обновите данные и повторите.";
 
 export async function POST(request: Request) {
   const body = await request.json();
@@ -23,74 +29,119 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Некорректные параметры передачи." }, { status: 400 });
   }
 
+  const fingerprint = computeRequestFingerprint({ charityId, batchId, quantity });
+
   const [existing] = await db
     .select()
     .from(transfers)
     .where(eq(transfers.idempotencyKey, idempotencyKey));
   if (existing) {
+    if (existing.requestFingerprint !== fingerprint) {
+      return NextResponse.json(
+        { error: "Ключ идемпотентности уже использован с другим составом запроса." },
+        { status: 409 }
+      );
+    }
+    if (existing.status === "disputed") {
+      return NextResponse.json({ error: disputeReason }, { status: 409 });
+    }
     return NextResponse.json({ ok: true, idempotent: true, transferId: existing.id });
   }
 
-  const [batch] = await db.select().from(batches).where(eq(batches.id, batchId));
-  if (!batch) {
-    return NextResponse.json({ error: "Партия не найдена." }, { status: 404 });
-  }
+  try {
+    const result = await db.transaction(async tx => {
+      const [batch] = await tx
+        .select()
+        .from(batches)
+        .where(eq(batches.id, batchId))
+        .for("update");
+      if (!batch) {
+        return { outcome: "error", status: 404, error: "Партия не найдена." } as const;
+      }
 
-  if (batch.version !== expectedVersion) {
-    return NextResponse.json({ error: "Партия изменена. Обновите данные и повторите." }, { status: 409 });
-  }
+      if (batch.version !== expectedVersion) {
+        return { outcome: "error", status: 409, error: versionConflictReason } as const;
+      }
 
-  const check = canReserveForDonation(
-    {
-      id: batch.id,
-      category: "",
-      quantity: Number(batch.quantity),
-      price: Number(batch.price),
-      expiresAt: batch.expiresAt,
-      status: batch.status,
-    },
-    new Date(),
-    quantity
-  );
+      const check = canReserveForDonation(
+        {
+          id: batch.id,
+          category: "",
+          quantity: Number(batch.quantity),
+          price: Number(batch.price),
+          expiresAt: batch.expiresAt,
+          status: batch.status,
+        },
+        new Date(),
+        quantity
+      );
+      if (!check.allowed) {
+        return { outcome: "error", status: 409, error: check.reason } as const;
+      }
 
-  if (!check.allowed) {
-    return NextResponse.json({ error: check.reason }, { status: 409 });
-  }
+      const reservedRows = await tx
+        .select({ quantity: transfers.quantity })
+        .from(transfers)
+        .where(
+          and(eq(transfers.batchId, batchId), inArray(transfers.status, [...reservingStatuses]))
+        );
+      const reservedQuantity = reservedRows.reduce(
+        (sum, row) => sum + Number(row.quantity),
+        0
+      );
+      const batchQuantity = Number(batch.quantity);
 
-  const [sumResult] = await db
-    .select({ total: sql<string>`coalesce(sum(${transfers.quantity}), 0)` })
-    .from(transfers)
-    .where(eq(transfers.batchId, batchId));
-  const transferredTotal = Number(sumResult.total);
-  const batchQuantity = Number(batch.quantity);
+      if (reservedQuantity + quantity > batchQuantity) {
+        await tx.insert(transfers).values({
+          batchId,
+          charityId,
+          quantity: String(quantity),
+          status: "disputed",
+          idempotencyKey,
+          requestFingerprint: fingerprint,
+          version: 1,
+        });
+        return { outcome: "error", status: 409, error: disputeReason } as const;
+      }
 
-  if (transferredTotal + quantity > batchQuantity) {
-    await db.insert(transfers).values({
-      batchId,
-      charityId,
-      quantity: String(quantity),
-      status: "disputed",
-      idempotencyKey,
-      version: 1,
+      const [inserted] = await tx
+        .insert(transfers)
+        .values({
+          batchId,
+          charityId,
+          quantity: String(quantity),
+          status: "requested",
+          idempotencyKey,
+          requestFingerprint: fingerprint,
+          version: 1,
+        })
+        .returning({ id: transfers.id });
+
+      const availableAfter = batchQuantity - reservedQuantity - quantity;
+      const updated = await tx
+        .update(batches)
+        .set({
+          status: availableAfter === 0 ? "reserved" : "active",
+          version: sql`${batches.version} + 1`,
+        })
+        .where(and(eq(batches.id, batchId), eq(batches.version, expectedVersion)))
+        .returning({ id: batches.id });
+
+      if (updated.length === 0) {
+        throw new BatchVersionConflictError();
+      }
+
+      return { outcome: "created", transferId: inserted.id } as const;
     });
-    return NextResponse.json(
-      { error: "Запрошенное количество превышает остаток. Переча вынесена на ручную проверку." },
-      { status: 409 }
-    );
+
+    if (result.outcome === "error") {
+      return NextResponse.json({ error: result.error }, { status: result.status });
+    }
+    return NextResponse.json({ ok: true, transferId: result.transferId });
+  } catch (error) {
+    if (error instanceof BatchVersionConflictError) {
+      return NextResponse.json({ error: versionConflictReason }, { status: 409 });
+    }
+    throw error;
   }
-
-  await db.insert(transfers).values({
-    batchId,
-    charityId,
-    quantity: String(quantity),
-    status: "requested",
-    idempotencyKey,
-    version: 1,
-  });
-  await db
-    .update(batches)
-    .set({ status: "reserved", version: sql`${batches.version} + 1` })
-    .where(eq(batches.id, batchId));
-
-  return NextResponse.json({ ok: true });
 }

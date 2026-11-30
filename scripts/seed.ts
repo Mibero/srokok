@@ -13,6 +13,8 @@ import {
 
 const DAY = 86400000;
 
+type BatchStatus = "active" | "reserved" | "donated" | "disposed" | "quarantined";
+
 function daysFromNow(days: number): Date {
   return new Date(Date.now() + days * DAY);
 }
@@ -131,7 +133,7 @@ async function seed() {
 
   console.log("Создание партий...");
   const storeIds = [central.id, severny.id, ozerny.id];
-  const batchPlan: Array<[number, number, number, number, string]> = [
+  const batchPlan: Array<[number, number, number, number, BatchStatus]> = [
     [0, 9, 12, 89, "active"],
     [1, 2, 24, 45, "active"],
     [2, 22, 5, 199, "active"],

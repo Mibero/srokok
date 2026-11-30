@@ -18,5 +18,6 @@ out/
 *.log
 coverage/
 
+*.tsbuildinfo
 .playwright-cli/
 tmp/

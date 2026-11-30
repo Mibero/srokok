@@ -8,6 +8,12 @@ import {
   type BatchInput,
 } from "../src/lib/expiry/engine";
 import { discountedPrice, recommendedDiscount } from "../src/lib/discount";
+import {
+  calculateAvailableQuantity,
+  releasingStatuses,
+  reservingStatuses,
+  type TransferQuantity,
+} from "../src/lib/transfer-integrity";
 
 const now = new Date("2026-11-30T12:00:00Z");
 
@@ -115,6 +121,41 @@ describe("discounts", () => {
   it("computes price", () => {
     expect(discountedPrice(100, 30)).toBe(70);
     expect(discountedPrice(99.99, 20)).toBe(79.99);
+  });
+});
+
+describe("transfer status effect on stock", () => {
+  const batchQuantity = 10;
+
+  function transfer(status: TransferQuantity["status"], quantity = 4): TransferQuantity {
+    return { quantity, status };
+  }
+
+  it("requested, confirmed and completed occupy the stock", () => {
+    for (const status of reservingStatuses) {
+      expect(calculateAvailableQuantity(batchQuantity, [transfer(status)])).toBe(6);
+    }
+  });
+
+  it("disputed, cancelled and rejected release the stock", () => {
+    for (const status of releasingStatuses) {
+      expect(calculateAvailableQuantity(batchQuantity, [transfer(status)])).toBe(10);
+    }
+  });
+
+  it("mixed transfers count only reserving ones", () => {
+    const existing: TransferQuantity[] = [
+      transfer("completed", 3),
+      transfer("cancelled", 5),
+      transfer("requested", 2),
+      transfer("disputed", 7),
+    ];
+    expect(calculateAvailableQuantity(batchQuantity, existing)).toBe(5);
+  });
+
+  it("engine still rejects batches that are not active", () => {
+    expect(canReserveForDonation(batch({ status: "reserved" }), now, 1).allowed).toBe(false);
+    expect(canReserveForDonation(batch({ status: "donated" }), now, 1).allowed).toBe(false);
   });
 });
 

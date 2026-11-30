@@ -12,6 +12,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import type { Thresholds } from "../lib/expiry/engine";
 
 export const batchStatusEnum = pgEnum("batch_status", [
   "active",
@@ -26,6 +27,8 @@ export const transferStatusEnum = pgEnum("transfer_status", [
   "confirmed",
   "completed",
   "disputed",
+  "cancelled",
+  "rejected",
 ]);
 
 export const userRoleEnum = pgEnum("user_role", [
@@ -40,7 +43,7 @@ export const stores = pgTable("stores", {
   address: text("address").notNull(),
   timezone: text("timezone").notNull().default("Europe/Moscow"),
   categoryThresholds: jsonb("category_thresholds")
-    .$type<Record<string, number>>()
+    .$type<Record<string, Partial<Thresholds>>>()
     .notNull()
     .default({}),
   createdAt: timestamp("created_at", { withTimezone: true })
@@ -137,6 +140,7 @@ export const transfers = pgTable(
       .defaultNow(),
     status: transferStatusEnum("status").notNull().default("requested"),
     idempotencyKey: text("idempotency_key").notNull(),
+    requestFingerprint: text("request_fingerprint").notNull().default(""),
     version: integer("version").notNull().default(1),
     confirmedByUserId: uuid("confirmed_by_user_id").references(() => users.id),
     createdAt: timestamp("created_at", { withTimezone: true })
